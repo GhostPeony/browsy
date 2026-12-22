@@ -170,7 +170,7 @@
     const checks = fields.filter(c => isCheck(c.e));
     for (const c of checks) {
       if (optionText.has(c)) continue;
-      const row = checks.filter(o => o.block === c.block && sameLine(o, c)).sort((a, b) => a.left - b.left);
+      const row = checks.filter(o => o === c || o.block === c.block && sameLine(o, c)).sort((a, b) => a.left - b.left);
       const last = row.at(-1), first = row[0], after = order[last.at + 1];
       const wrapped = after?.text && after.block === last.block ? after : null;
       const onLeft = !rightOf(last, 40) && !wrapped && words.some(r => sameLine(r, first) && r.right <= first.left + 4 && first.left - r.right < 60);

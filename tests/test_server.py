@@ -32,3 +32,13 @@ def test_values_in_the_wrong_shape_never_raise(page, monkeypatch):
     assert run("document.f1.t13.value") == "C-2"
     schema = asyncio.run(server.server.list_tools())[1].model_dump_json()
     assert "additionalProperties" in schema and "object" in schema
+
+
+def test_an_unexpected_error_is_told_in_words(monkeypatch):
+    class Broken:
+        def read(self, *_): raise RuntimeError("page script failed\nat line 3")
+        fill = read
+    monkeypatch.setattr(server, "forms", Broken())
+    for name, args in (("read_form", {}), ("fill_form", {"values": {"1": "x"}})):
+        said = asyncio.run(server.server.call_tool(name, args)).content[0].text
+        assert "page script failed" in said and "line 3" not in said and "browser's own tools" in said

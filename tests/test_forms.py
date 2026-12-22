@@ -241,3 +241,11 @@ def test_something_that_is_not_a_date_is_refused(page, written):
     forms.read()
     assert "not a date, write it as YYYY-MM-DD" in forms.fill({"Birth date": written})
     assert values(run, "born") == [""]
+
+
+def test_radio_buttons_with_no_height_are_read_and_set(page):
+    forms, run = page("flat-radios.html")
+    shown = forms.read()
+    line = next(x for x in shown.splitlines() if "[pick one: Yes | No]" in x)
+    assert forms.fill({line.split()[0]: "No", "Who has a key?": "Tobias"}).startswith("2 of 2 set and checked on the page.")
+    assert run("[document.querySelector('[name=home]:checked').value, document.forms[0].key.value].join()") == "No,Tobias"
