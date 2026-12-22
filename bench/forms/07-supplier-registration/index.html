@@ -1,0 +1,79 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><title>Corvane Industries :: Supplier Gateway :: Registration</title>
+<style type="text/css">
+body{font:11px Verdana,sans-serif;color:#222;margin:0;background:#fff}
+#hd{background:#1c1c1c;color:#e5b000;padding:12px 20px;font-size:20px;letter-spacing:2px}
+#tabs{background:#e5b000;padding:4px 20px}#tabs a{color:#000;margin-right:16px;text-decoration:none}
+#c{width:760px;padding:12px 20px}
+.ln{clear:both;padding:3px 0;overflow:hidden}
+.ln label{float:left;width:190px}
+.ln div{float:left}
+h4{background:#ddd;margin:14px 0 6px;padding:3px 6px;clear:both}
+.ct{float:left;width:370px;font-size:11px}.ct th{text-align:left;color:#946f00}
+i{color:#888;font-size:10px}
+.xf{position:absolute;left:-4000px;top:0}
+</style>
+<script type="text/javascript">
+function qs(){var o={},s=location.search.substring(1);if(!s)return o;var a=s.split('&');for(var i=0;i<a.length;i++){var p=a[i].split('=');o[decodeURIComponent(p[0])]=decodeURIComponent((p[1]||'').replace(/\+/g,' '));}return o;}
+var Q=qs();
+function cnt(){var t=document.sr.descr;if(t.value.length>120)t.value=t.value.substring(0,120);document.sr.dleft.value=120-t.value.length;}
+</script></head><body>
+<div id="hd">CORVANE <span style="font-size:11px;color:#fff">supplier gateway</span></div>
+<div id="tabs"><a href="#">Welcome</a><a href="#"><b>Register</b></a><a href="#">Open Bids</a><a href="#">Terms</a><a href="#">Support</a></div>
+<div id="c">
+<form name="sr" method="get" action="" onsubmit="return false">
+<h4>1. Company</h4>
+<div class="ln"><label>Legal name *</label><div><input type="text" name="legal" size="40" /></div></div>
+<div class="ln"><label>Trade name, if different</label><div><input type="text" name="dba" size="40" /></div></div>
+<div class="ln"><label>Country *</label><div><select name="cn" onchange="document.sr.submit()"><option value="US">United States</option><option value="CA">Canada</option></select> <i>page reloads to show the right address form</i></div></div>
+<div class="ln"><label>Address line 1 *</label><div><input type="text" name="ad1" size="40" /></div></div>
+<div class="ln"><label>Address line 2 (suite, floor)</label><div><input type="text" name="ad2" size="40" /></div></div>
+<div class="ln"><label>City *</label><div><input type="text" name="cty" size="24" /></div></div>
+<script type="text/javascript">
+var prov=[['AB','Alberta'],['BC','British Columbia'],['MB','Manitoba'],['NB','New Brunswick'],['NL','Newfoundland and Labrador'],['NS','Nova Scotia'],['NT','Northwest Territories'],['NU','Nunavut'],['ON','Ontario'],['PE','Prince Edward Island'],['QC','Quebec'],['SK','Saskatchewan'],['YT','Yukon']];
+var sta='AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
+var h,i;
+if(Q.cn=='CA'){
+ h='<div class="ln"><label>Province *</label><div><select name="rgn"><option value="">Select</option>';
+ for(i=0;i<prov.length;i++)h+='<option value="'+prov[i][0]+'">'+prov[i][1]+'</option>';
+ h+='</select></div></div><div class="ln"><label>Postal code *</label><div><input type="text" name="pc" size="8" maxlength="7" onblur="this.value=this.value.toUpperCase()" /> <i>A1A 1A1</i></div></div>';
+ h+='<div class="ln"><label>Business number *</label><div><input type="text" name="bn" size="10" maxlength="9" /> <i>9 digits</i></div></div>';
+}else{
+ h='<div class="ln"><label>State *</label><div><select name="rgn"><option value="">Select</option>';
+ for(i=0;i<sta.length;i++)h+='<option value="'+sta[i]+'">'+sta[i]+'</option>';
+ h+='</select></div></div><div class="ln"><label>ZIP *</label><div><input type="text" name="pc" size="8" maxlength="10" /></div></div>';
+ h+='<div class="ln"><label>Federal EIN *</label><div><input type="text" name="bn" size="10" maxlength="10" /> <i>99-9999999</i></div></div>';
+}
+document.write(h);
+</script>
+<div class="ln"><label>Web site</label><div><input type="text" name="url" size="30" /></div></div>
+<div class="xf"><label>Company home page</label><input type="text" name="homepage" tabindex="-1" autocomplete="off" /> Leave this one empty</div>
+<h4>2. Profile</h4>
+<div class="ln"><label>Years in business</label><div><input type="text" name="yrs" size="4" /> &nbsp; No. of employees <input type="text" name="emps" size="6" /></div></div>
+<div class="ln"><label>Annual sales</label><div><select name="sales"><option value="">Select</option><option value="A">Under $500,000</option><option value="B">$500,000 - $1,999,999</option><option value="C">$2,000,000 - $9,999,999</option><option value="D">$10,000,000 - $49,999,999</option><option value="E">$50,000,000 and over</option></select></div></div>
+<div class="ln"><label>Primary commodity</label><div><select name="comm"><option value="">Select</option>
+<option value="2710">2710 - Lubricants &amp; Fuels</option><option value="3120">3120 - Hardware &amp; Fasteners</option><option value="3917">3917 - Plastic Pipe &amp; Hose</option><option value="4415">4415 - Packing Cases, Wood</option><option value="4819">4819 - Cartons, Paper</option><option value="5135">5135 - Canvas &amp; Textile Products</option><option value="6116">6116 - Gloves &amp; Safety Apparel</option><option value="7308">7308 - Structural Steel</option><option value="8501">8501 - Electric Motors</option><option value="9801">9801 - Services, Repair</option></select></div></div>
+<div class="ln"><label>Certifications held</label><div><input type="checkbox" name="cert" value="ISO9001" />ISO 9001 <input type="checkbox" name="cert" value="ISO14001" />ISO 14001 <input type="checkbox" name="cert" value="AS9100" />AS9100 <input type="checkbox" name="cert" value="TS16949" />TS 16949</div></div>
+<div class="ln"><label>Minority / woman owned?</label><div><input type="radio" name="mwbe" value="Y" />Yes <input type="radio" name="mwbe" value="N" />No</div></div>
+<div class="ln"><label>What do you supply?<br /><span style="color:red">120 characters maximum</span></label><div><textarea name="descr" rows="3" cols="50" onkeyup="cnt()" onchange="cnt()" onblur="cnt()"></textarea><br /><input type="text" name="dleft" size="3" value="120" readonly="readonly" /> characters left</div></div>
+<h4>3. Contacts</h4>
+<table class="ct"><tr><th colspan="2">Orders</th></tr>
+<tr><td>Name</td><td><input type="text" name="or_nm" size="24" /></td></tr>
+<tr><td>Title</td><td><input type="text" name="or_ti" size="24" /></td></tr>
+<tr><td>Phone</td><td><input type="text" name="or_ph" size="14" /> <i>###-###-####</i></td></tr>
+<tr><td>Fax</td><td><input type="text" name="or_fx" size="14" /></td></tr>
+<tr><td>E-mail</td><td><input type="text" name="or_em" size="24" /></td></tr></table><table class="ct"><tr><th colspan="2">Accounts Receivable</th></tr>
+<tr><td>Name</td><td><input type="text" name="ar_nm" size="24" /></td></tr>
+<tr><td>Title</td><td><input type="text" name="ar_ti" size="24" /></td></tr>
+<tr><td>Phone</td><td><input type="text" name="ar_ph" size="14" /> <i>###-###-####</i></td></tr>
+<tr><td>Fax</td><td><input type="text" name="ar_fx" size="14" /></td></tr>
+<tr><td>E-mail</td><td><input type="text" name="ar_em" size="24" /></td></tr></table>
+<h4>4. Payment</h4>
+<div class="ln"><label>Pay us by</label><div><select name="pay"><option value="EFT">Electronic transfer (EFT)</option><option value="CHK">Cheque / Check</option><option value="PCD">Purchasing card</option></select></div></div>
+<div class="ln"><label>EFT only: transit / account</label><div><input type="text" name="eftT" size="10" /> <input type="text" name="eftA" size="16" /></div></div>
+<p style="clear:both"><input type="submit" value="Submit Registration" /></p>
+</form></div>
+<script type="text/javascript">
+if(Q.cn){document.sr.cn.value=Q.cn;document.sr.legal.value=Q.legal||'';document.sr.dba.value=Q.dba||'';}
+</script>
+</body></html>

@@ -66,9 +66,15 @@ class Tab:
 
 def open_tab(endpoint: str, target_id: str | None = None) -> Tab:
     """Connect to a tab: the one asked for, or the most recently used web page."""
-    with urllib.request.urlopen(f"{endpoint}/json/list", timeout=5) as reply:
-        pages = [t for t in json.load(reply) if t["type"] == "page" and t["url"].startswith(("http", "file"))]
-    for target in pages:
-        if target_id in (None, target["id"]):
-            return Tab(target)
+    deadline = time.monotonic() + 3
+    while True:
+        with urllib.request.urlopen(f"{endpoint}/json/list", timeout=5) as reply:
+            pages = [t for t in json.load(reply) if t["type"] == "page"]
+        for target in pages:
+            if target["id"] == target_id or (target_id is None and target["url"].startswith(("http", "file"))):
+                return Tab(target)
+        # A page that is reloading has no address for a moment, so look again before giving up.
+        if time.monotonic() > deadline or not any(t["url"] == "" for t in pages):
+            break
+        time.sleep(0.05)
     raise LookupError("That tab is no longer open. Read the form again." if target_id else "No web page is open in the browser.")

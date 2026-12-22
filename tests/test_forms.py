@@ -64,11 +64,32 @@ def test_fields_that_should_not_be_touched(page):
     forms, run = page("grid.html")
     text = forms.read()
     assert "trap" not in text
-    report = forms.fill({number(text, "Reference"): "x", number(text, "password"): "secret", number(text, "Code"): "toolong", "99": "x"})
-    assert report.startswith("0 of 4 set.")
-    for reason in ("read-only", "own tools", "too long, max 3", "no field with this number"):
+    report = forms.fill({number(text, "Reference"): "x", number(text, "Code"): "toolong", "99": "x"})
+    assert report.startswith("0 of 3 set.")
+    for reason in ("read-only", "too long, max 3", "no field with this number"):
         assert reason in report
-    assert values(run, "ro", "pw", "short") == ["keep", "", ""]
+    assert values(run, "ro", "short") == ["keep", ""]
+
+
+def test_a_password_is_never_shown_back(page):
+    forms, run = page("grid.html")
+    report = forms.fill({number(forms.read(), "Pass phrase"): "hunter22"})
+    assert report == "1 of 1 set." and "hunter22" not in forms.read()
+    assert values(run, "pw") == ["hunter22"]
+
+
+def test_messy_layouts(page):
+    text = page("messy.html")[0].read()
+    assert "Street name (do not include suffix)" in text                                 # a label on two lines
+    assert "Police called? [pick one: Yes | No]" in text and "Report #" in text          # a gap separates two labels
+    assert "Flood plain? [pick one: Yes | No]" in text and "Utilities found? [pick one: Yes | No]" in text
+    assert "Card type: [pick one: Junior | Adult | Senior (65 and up)]" in text          # an option that wraps
+    assert "Story hour" not in text and "(Last name)" not in text and "Last name" in text  # a sidebar is not a label
+    assert "Phone part 3 of 3" in text                                                   # a box that wraps
+    assert text.index("# Ship to") < text.index("Company") < text.index("Item no. row 1")
+    assert "Way home (mark one):" in text and " Find:" in text and "Pay" not in text
+    assert "Born (MM) max" not in text and "Born (MM)" in text and "Born (DD)" in text and "Born (MM) row" not in text
+    assert "Nurse may help: [pick one: Yes | No]" in text                                # options with their text on the left
 
 
 def test_page_reformatting_is_reported_not_fought(page):

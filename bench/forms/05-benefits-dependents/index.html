@@ -1,0 +1,70 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head><title>EmployeeConnect - Dependent Enrollment</title>
+<style type="text/css">
+body{margin:0;font:11px Tahoma,Arial;background:#fff}
+#top{background:#4a6d8c;color:#fff;padding:8px 12px;font-size:17px}
+#menu{background:#d9e3ec;padding:4px 12px;border-bottom:1px solid #8aa4bb}
+#menu a{color:#234;margin-right:14px}
+.pnl{border:1px solid #8aa4bb;margin:10px 12px;width:790px}
+.pnl h3{margin:0;background:#8aa4bb;color:#fff;font-size:11px;padding:3px 6px}
+.pnl table{font-size:11px;margin:4px}
+.tb{font:11px Tahoma}
+.gh td{background:#4a6d8c;color:#fff;font-weight:bold}
+.alt td{background:#eef3f7}
+.req{color:red}
+</style>
+<script type="text/javascript">
+function qs(){var o={},s=location.search.substring(1);if(!s)return o;var a=s.split('&');for(var i=0;i<a.length;i++){var p=a[i].split('=');o[decodeURIComponent(p[0])]=decodeURIComponent((p[1]||'').replace(/\+/g,' '));}return o;}
+</script>
+</head><body>
+<div id="top">EmployeeConnect <span style="font-size:10px">| Benefits Self-Service</span></div>
+<form name="aspnetForm" method="get" action="" id="aspnetForm" onsubmit="return false">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<script type="text/javascript">
+var theForm=document.forms['aspnetForm'];
+function __doPostBack(t,a){theForm.__EVENTTARGET.value=t;theForm.submit();}
+</script>
+<div id="menu"><a href="#">My Pay</a><a href="#">Time Off</a><a href="#"><b>Benefits</b></a><a href="#">Forms</a>
+<span style="margin-left:240px">Find: <input name="ctl00$ucNav$txtFind" type="text" id="ctl00_ucNav_txtFind" class="tb" size="14" /> <input type="button" value="Go" class="tb" /></span></div>
+<div class="pnl"><h3>Employee</h3><table cellpadding="3"><tr>
+<td>Employee ID:</td><td><input name="ctl00$Main$txtEmpID" type="text" value="0048213" class="tb" size="9" id="ctl00_Main_txtEmpID" /></td>
+<td>Name:</td><td><input name="ctl00$Main$txtEmpNm" type="text" value="Vandermolen, Priya" class="tb" size="24" id="ctl00_Main_txtEmpNm" /></td>
+<td>Work e-mail:</td><td><input name="ctl00$Main$txtEml" type="text" value="pvandermolen@example.com" class="tb" size="26" id="ctl00_Main_txtEml" /></td></tr></table></div>
+<div class="pnl"><h3>Step 1 - Medical Coverage</h3><table cellpadding="3">
+<tr><td>Coverage level<span class="req">*</span></td><td><select name="ctl00$Main$ddlCov" id="ctl00_Main_ddlCov" class="tb" onchange="javascript:setTimeout('__doPostBack(\'ctl00$Main$ddlCov\',\'\')', 0)">
+<option selected="selected" value="E">Employee Only</option>
+<option value="S">Employee + Spouse/Partner</option>
+<option value="C">Employee + Child(ren)</option>
+<option value="F">Family (Employee, Spouse/Partner &amp; Children)</option>
+<option value="W">Waive Coverage</option></select></td>
+<td>Reason for change<span class="req">*</span></td><td><select name="ctl00$Main$ddlRsn" id="ctl00_Main_ddlRsn" class="tb">
+<option value="0">-- Select --</option><option value="01">Annual enrollment</option><option value="02">Marriage</option><option value="03">Birth or adoption</option><option value="04">Divorce</option><option value="05">Loss of other coverage</option></select></td></tr>
+<tr><td>Date of event</td><td><input name="ctl00$Main$txtEvt" type="text" maxlength="10" size="11" id="ctl00_Main_txtEvt" class="tb" /> mm/dd/yyyy</td>
+<td>Any tobacco use in household?</td><td><input id="ctl00_Main_rblTob_0" type="radio" name="ctl00$Main$rblTob" value="Y" />Yes <input id="ctl00_Main_rblTob_1" type="radio" name="ctl00$Main$rblTob" value="N" />No</td></tr></table></div>
+<div class="pnl"><h3>Step 2 - Covered Dependents</h3>
+<div style="padding:4px;color:#a00" id="gridmsg">Dependents can be entered only after a coverage level that includes dependents is chosen. Dates are mm/dd/yyyy.</div>
+<table id="ctl00_Main_gvDep" cellspacing="0" cellpadding="3" border="0">
+<tr class="gh"><td>Last Name</td><td>First Name</td><td>Relationship</td><td>Birth Date</td><td>Social Security No.</td><td>FT College<br />Student</td></tr>
+<tr class="row">
+<td><input name="ctl00$Main$gvDep$ctl02$txtLN" type="text" size="14" maxlength="30" id="ctl00_Main_gvDep_ctl02_txtLN" class="tb" /></td><td><input name="ctl00$Main$gvDep$ctl02$txtFN" type="text" size="11" maxlength="30" id="ctl00_Main_gvDep_ctl02_txtFN" class="tb" /></td><td><select name="ctl00$Main$gvDep$ctl02$ddlRel" id="ctl00_Main_gvDep_ctl02_ddlRel" class="tb"><option value="0"></option><option value="SP">Spouse</option><option value="DP">Domestic Partner</option><option value="CH">Child</option><option value="ST">Stepchild</option></select></td>
+<td><input name="ctl00$Main$gvDep$ctl02$txtDOB" type="text" size="10" maxlength="10" id="ctl00_Main_gvDep_ctl02_txtDOB" class="tb" /></td><td nowrap="nowrap"><input name="ctl00$Main$gvDep$ctl02$txtS1" type="text" size="3" maxlength="3" id="ctl00_Main_gvDep_ctl02_txtS1" class="tb" />-<input name="ctl00$Main$gvDep$ctl02$txtS2" type="text" size="2" maxlength="2" id="ctl00_Main_gvDep_ctl02_txtS2" class="tb" />-<input name="ctl00$Main$gvDep$ctl02$txtS3" type="text" size="4" maxlength="4" id="ctl00_Main_gvDep_ctl02_txtS3" class="tb" /></td><td align="center"><input id="ctl00_Main_gvDep_ctl02_chkFT" type="checkbox" name="ctl00$Main$gvDep$ctl02$chkFT" /></td></tr>
+<tr class="alt">
+<td><input name="ctl00$Main$gvDep$ctl03$txtLN" type="text" size="14" maxlength="30" id="ctl00_Main_gvDep_ctl03_txtLN" class="tb" /></td><td><input name="ctl00$Main$gvDep$ctl03$txtFN" type="text" size="11" maxlength="30" id="ctl00_Main_gvDep_ctl03_txtFN" class="tb" /></td><td><select name="ctl00$Main$gvDep$ctl03$ddlRel" id="ctl00_Main_gvDep_ctl03_ddlRel" class="tb"><option value="0"></option><option value="SP">Spouse</option><option value="DP">Domestic Partner</option><option value="CH">Child</option><option value="ST">Stepchild</option></select></td>
+<td><input name="ctl00$Main$gvDep$ctl03$txtDOB" type="text" size="10" maxlength="10" id="ctl00_Main_gvDep_ctl03_txtDOB" class="tb" /></td><td nowrap="nowrap"><input name="ctl00$Main$gvDep$ctl03$txtS1" type="text" size="3" maxlength="3" id="ctl00_Main_gvDep_ctl03_txtS1" class="tb" />-<input name="ctl00$Main$gvDep$ctl03$txtS2" type="text" size="2" maxlength="2" id="ctl00_Main_gvDep_ctl03_txtS2" class="tb" />-<input name="ctl00$Main$gvDep$ctl03$txtS3" type="text" size="4" maxlength="4" id="ctl00_Main_gvDep_ctl03_txtS3" class="tb" /></td><td align="center"><input id="ctl00_Main_gvDep_ctl03_chkFT" type="checkbox" name="ctl00$Main$gvDep$ctl03$chkFT" /></td></tr>
+<tr class="row">
+<td><input name="ctl00$Main$gvDep$ctl04$txtLN" type="text" size="14" maxlength="30" id="ctl00_Main_gvDep_ctl04_txtLN" class="tb" /></td><td><input name="ctl00$Main$gvDep$ctl04$txtFN" type="text" size="11" maxlength="30" id="ctl00_Main_gvDep_ctl04_txtFN" class="tb" /></td><td><select name="ctl00$Main$gvDep$ctl04$ddlRel" id="ctl00_Main_gvDep_ctl04_ddlRel" class="tb"><option value="0"></option><option value="SP">Spouse</option><option value="DP">Domestic Partner</option><option value="CH">Child</option><option value="ST">Stepchild</option></select></td>
+<td><input name="ctl00$Main$gvDep$ctl04$txtDOB" type="text" size="10" maxlength="10" id="ctl00_Main_gvDep_ctl04_txtDOB" class="tb" /></td><td nowrap="nowrap"><input name="ctl00$Main$gvDep$ctl04$txtS1" type="text" size="3" maxlength="3" id="ctl00_Main_gvDep_ctl04_txtS1" class="tb" />-<input name="ctl00$Main$gvDep$ctl04$txtS2" type="text" size="2" maxlength="2" id="ctl00_Main_gvDep_ctl04_txtS2" class="tb" />-<input name="ctl00$Main$gvDep$ctl04$txtS3" type="text" size="4" maxlength="4" id="ctl00_Main_gvDep_ctl04_txtS3" class="tb" /></td><td align="center"><input id="ctl00_Main_gvDep_ctl04_chkFT" type="checkbox" name="ctl00$Main$gvDep$ctl04$chkFT" /></td></tr>
+<tr class="alt">
+<td><input name="ctl00$Main$gvDep$ctl05$txtLN" type="text" size="14" maxlength="30" id="ctl00_Main_gvDep_ctl05_txtLN" class="tb" /></td><td><input name="ctl00$Main$gvDep$ctl05$txtFN" type="text" size="11" maxlength="30" id="ctl00_Main_gvDep_ctl05_txtFN" class="tb" /></td><td><select name="ctl00$Main$gvDep$ctl05$ddlRel" id="ctl00_Main_gvDep_ctl05_ddlRel" class="tb"><option value="0"></option><option value="SP">Spouse</option><option value="DP">Domestic Partner</option><option value="CH">Child</option><option value="ST">Stepchild</option></select></td>
+<td><input name="ctl00$Main$gvDep$ctl05$txtDOB" type="text" size="10" maxlength="10" id="ctl00_Main_gvDep_ctl05_txtDOB" class="tb" /></td><td nowrap="nowrap"><input name="ctl00$Main$gvDep$ctl05$txtS1" type="text" size="3" maxlength="3" id="ctl00_Main_gvDep_ctl05_txtS1" class="tb" />-<input name="ctl00$Main$gvDep$ctl05$txtS2" type="text" size="2" maxlength="2" id="ctl00_Main_gvDep_ctl05_txtS2" class="tb" />-<input name="ctl00$Main$gvDep$ctl05$txtS3" type="text" size="4" maxlength="4" id="ctl00_Main_gvDep_ctl05_txtS3" class="tb" /></td><td align="center"><input id="ctl00_Main_gvDep_ctl05_chkFT" type="checkbox" name="ctl00$Main$gvDep$ctl05$chkFT" /></td></tr>
+</table></div>
+<div style="margin:12px"><input type="submit" name="ctl00$Main$btnSave" value="Save &amp; Continue" id="ctl00_Main_btnSave" class="tb" /> <input type="button" value="Cancel" class="tb" /></div>
+</form>
+<script type="text/javascript">
+var Q=qs(),els=theForm.elements,cov=Q['ctl00$Main$ddlCov'],i;
+if(cov) els['ctl00$Main$ddlCov'].value=cov;
+if(Q['ctl00$Main$ddlRsn']) els['ctl00$Main$ddlRsn'].value=Q['ctl00$Main$ddlRsn'];
+var hasDeps=(cov=='S'||cov=='C'||cov=='F');
+for(i=0;i<els.length;i++) if(els[i].name.indexOf('$gvDep$')>0) els[i].disabled=!hasDeps;
+</script>
+</body></html>

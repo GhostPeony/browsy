@@ -1,0 +1,77 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><title>Commonwealth DMV - Online Address Change</title>
+<style>
+body{margin:0;font-family:Verdana,Geneva;font-size:11px;background:#fff}
+td{font-size:11px}
+.err{color:#CC0000;font-weight:bold}
+.box{border:2px solid #CC0000;background:#FFF0F0;padding:6px 10px;width:560px}
+.sec{background:#002D62;color:#fff;font-weight:bold}
+.bad{background:#FFDDDD}
+</style></head>
+<body>
+<table width="780" cellspacing="0" cellpadding="6"><tr bgcolor="#002D62"><td><font size="4" color="#FFFFFF">Commonwealth Department of Motor Vehicles</font></td><td align="right"><form action="" onsubmit="return false" style="margin:0"><input type="text" name="qt" size="12"><input type="submit" value="Search DMV"></form></td></tr>
+<tr bgcolor="#C5B783"><td colspan="2"><a href="#">Home</a> | <a href="#">Licenses</a> | <a href="#">Vehicles</a> | <a href="#">Office Locations</a> | <a href="#">Wait Times</a></td></tr></table>
+<table width="780" cellpadding="8"><tr><td width="150" valign="top" bgcolor="#F3EFE0"><b>Online Services</b><br><br><a href="#">Address Change</a><br><br><a href="#">Renew Decal</a><br><br><a href="#">Order Plates</a><br><br><a href="#">Driving Record</a></td>
+<td valign="top">
+<h3>Address Change - Step 2 of 3</h3>
+<div class="box"><span class="err">Your request was NOT processed. Please correct the following:</span>
+<ul>
+<li>License number must be one letter followed by 8 digits
+<li>Date of birth must be in the form MM/DD/YYYY
+<li>New address: ZIP code must be 5 digits
+<li>New address: county is required
+<li>Effective date is not a valid date (MM/DD/YYYY)
+<li>Daytime phone must include area code (999-999-9999)
+<li>E-mail address is not valid
+<li>Vehicle 1: enter plate without dashes or spaces
+<li>Please answer the voter registration question
+<li>For your security, PIN must be entered again
+<li>You must certify the information
+</ul></div>
+<form name="addrchg" method="post" action="" onsubmit="return false">
+<table width="580" cellpadding="3" cellspacing="0" border="0">
+<tr class="sec"><td colspan="2">Driver</td></tr>
+<tr><td width="190">Last name</td><td><input type="text" name="lname" value="Baptiste" size="22"></td></tr>
+<tr><td>First name</td><td><input type="text" name="fname" value="Oren" size="18"></td></tr>
+<tr class="bad"><td><span class="err">*</span> License number</td><td><input type="text" name="dlno" value="H4822176" size="12"></td></tr>
+<tr class="bad"><td><span class="err">*</span> Date of birth</td><td><input type="text" name="dob" value="6/3/71" size="12"></td></tr>
+<tr class="bad"><td><span class="err">*</span> PIN</td><td><input type="password" name="pin" size="4" maxlength="4"></td></tr>
+<tr class="sec"><td colspan="2">Old home address</td></tr>
+<tr><td>Street</td><td><input type="text" name="oStreet" value="40 Osprey Point" size="34"> Apt # <input type="text" name="oUnit" size="4"></td></tr>
+<tr><td>City</td><td><input type="text" name="oCity" value="Tidewell" size="20"> ZIP <input type="text" name="oZip" value="23499" size="5"></td></tr>
+<tr class="sec"><td colspan="2">New home address</td></tr>
+<tr><td>Street</td><td><input type="text" name="nStreet" value="951 Alder Crossing" size="34"> Apt # <input type="text" name="nUnit" size="4"></td></tr>
+<tr class="bad"><td><span class="err">*</span> City</td><td><input type="text" name="nCity" value="Fennimore Park" size="20"> ZIP <input type="text" name="nZip" value="2299" size="5"></td></tr>
+<tr class="bad"><td><span class="err">*</span> County</td><td><select name="nCounty"><option value="000">-- Select --</option>
+<option value="001">Accomley County</option>
+<option value="015">Augustin County</option>
+<option value="031">Bellamy County</option>
+<option value="047">Culverton County</option>
+<option value="059">Fairhope County</option>
+<option value="069">Fredonia County</option>
+<option value="109">Lorimer County</option>
+<option value="111">Lunden County</option>
+<option value="137">Orangeburg County</option>
+<option value="165">Rockhaven County</option>
+<option value="191">Westerly County</option>
+</select></td></tr>
+<tr class="bad"><td><span class="err">*</span> Effective date</td><td><input type="text" name="effDate" value="04/31/2004" size="12"></td></tr>
+<tr class="sec"><td colspan="2">Mailing address</td></tr>
+<tr><td>Is it different from new home address?</td><td><input type="radio" name="mdiff" value="Y">Yes <input type="radio" name="mdiff" value="N" checked>No &nbsp; <i>If yes:</i></td></tr>
+<tr><td>Street or PO Box</td><td><input type="text" name="mStreet" size="34"></td></tr>
+<tr><td>City</td><td><input type="text" name="mCity" size="20"> ZIP <input type="text" name="mZip" size="5"></td></tr>
+<tr class="sec"><td colspan="2">Contact</td></tr>
+<tr class="bad"><td><span class="err">*</span> Daytime phone</td><td><input type="text" name="phone" value="555-0104" size="14"></td></tr>
+<tr class="bad"><td><span class="err">*</span> E-mail</td><td><input type="text" name="email" value="obaptiste@example,com" size="28"></td></tr>
+<tr class="sec"><td colspan="2">Vehicles to update</td></tr>
+<tr><td colspan="2"><table cellpadding="2"><tr bgcolor="#C5B783"><td>&nbsp;</td><td>Plate</td><td>Type</td></tr>
+<tr class="bad"><td>1<span class="err">*</span></td><td><input type="text" name="plate1" value="KRT-5519" size="9"></td><td><select name="vtype1"><option value="">Select</option><option value="P" selected>Passenger car</option><option value="T">Pickup / truck</option><option value="M">Motorcycle</option><option value="L">Trailer</option></select></td></tr>
+<tr><td>2</td><td><input type="text" name="plate2" size="9"></td><td><select name="vtype2"><option value="">Select</option><option value="P">Passenger car</option><option value="T">Pickup / truck</option><option value="M">Motorcycle</option><option value="L">Trailer</option></select></td></tr>
+<tr><td>3</td><td><input type="text" name="plate3" size="9"></td><td><select name="vtype3"><option value="">Select</option><option value="P">Passenger car</option><option value="T">Pickup / truck</option><option value="M">Motorcycle</option><option value="L">Trailer</option></select></td></tr></table></td></tr>
+<tr class="sec"><td colspan="2">Other</td></tr>
+<tr class="bad"><td><span class="err">*</span> Update voter registration too?</td><td><select name="voter"><option value="">Select</option><option value="Y">Yes</option><option value="N">No</option></select></td></tr>
+<tr><td>Organ donor?</td><td><input type="radio" name="donor" value="Y" checked>Yes <input type="radio" name="donor" value="N">No</td></tr>
+<tr class="bad"><td colspan="2"><span class="err">*</span> <input type="checkbox" name="cert" value="on"> I certify that all information on this page is true</td></tr>
+</table><br><input type="submit" value="Continue &gt;&gt;"> <input type="button" value="Cancel">
+</form></td></tr></table>
+</body></html>

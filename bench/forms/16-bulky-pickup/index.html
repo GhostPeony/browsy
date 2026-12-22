@@ -1,0 +1,41 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN">
+<html><head><title>City of Mesa Alta | Solid Waste | Bulky Item Pickup</title>
+<style type="text/css">
+body{background:#2f5d50;font-family:Lucida Sans Unicode,Lucida Grande,sans-serif;font-size:13px}
+#box{width:640px;margin:20px auto;background:#fffdf5;border-radius:8px;padding:18px 26px}
+h1{font-size:20px;color:#2f5d50;border-bottom:3px dotted #d98e04}
+form p{margin:8px 0}
+#dates{display:none;position:absolute;background:#fff;border:1px solid #d98e04;padding:6px 12px;line-height:1.7}
+#dates s{color:#999}
+.hp{position:absolute;left:-9999px}
+</style>
+<script type="text/javascript">
+function gid(x){return document.getElementById(x);}
+function show(){gid('dates').style.display='block';return false;}
+function setd(v){document.pk.pdate.value=v;gid('dates').style.display='none';return false;}
+</script></head><body><div id="box">
+<h1>Bulky Item Pickup</h1>
+<p>Residents get two free pickups a year. Set items out by 6 a.m. on your day.</p>
+<form name="pk" method="post" action="" onsubmit="return false">
+<p><input type="text" name="nm" size="30" title="First and last name" /> Your name</p>
+<p><input type="text" name="adr" size="36" title="Street address" /> Pickup address</p>
+<p><input type="text" name="tel" size="14" title="000-000-0000" /> Phone</p>
+<p class="hp"><input type="text" name="fax_number" size="10" tabindex="-1" /> Fax (do not fill in)</p>
+<p><input type="text" name="qty" size="2" title="How many" /> of <select name="item"><option value="">what?</option><option value="FUR">Sofa, chair or table</option><option value="MAT">Mattress or box spring</option><option value="APL">Refrigerator, freezer or A/C</option><option value="APO">Other appliance</option><option value="YRD">Bundled brush</option><option value="MSC">Something else</option></select></p>
+<p><input type="checkbox" name="fr" value="1" onclick="document.pk.frtag.disabled=!this.checked;if(!this.checked)document.pk.frtag.value=''" /> Freon has been removed by a technician; tag <input type="text" name="frtag" size="9" disabled="disabled" title="Freon removal tag number" /></p>
+<p>Where will it be? <input type="radio" name="spot" value="C" /> curb <input type="radio" name="spot" value="A" /> alley <input type="radio" name="spot" value="D" /> driveway</p>
+<p><input type="text" name="pdate" size="16" readonly="readonly" title="Pickup day" /> <a href="#" onclick="return show()">Choose a day</a></p>
+<div id="dates">
+<s>Tuesday, June 8</s> full<br />
+<a href="#" onclick="return setd('Thu 06/10/2010')">Thursday, June 10</a><br />
+<a href="#" onclick="return setd('Tue 06/15/2010')">Tuesday, June 15</a><br />
+<a href="#" onclick="return setd('Thu 06/17/2010')">Thursday, June 17</a><br />
+<s>Tuesday, June 22</s> full<br />
+<a href="#" onclick="return setd('Thu 06/24/2010')">Thursday, June 24</a><br />
+<a href="#" onclick="return setd('Tue 06/29/2010')">Tuesday, June 29</a><br />
+<a href="#" onclick="return setd('Thu 07/01/2010')">Thursday, July 1</a><br />
+<a href="#" onclick="gid('dates').style.display='none';return false"><small>never mind</small></a></div>
+<p><input type="submit" value="Schedule It" /></p>
+</form>
+<form action="" onsubmit="return false"><p style="background:#f6e7c8;padding:6px">Recycling tips by e-mail: <input type="text" name="tips" size="20" /> <input type="submit" value="Subscribe" /></p></form>
+</div></body></html>

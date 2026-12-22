@@ -5,7 +5,7 @@ description = "Read a web form as a short list, and fill it in one step, in the 
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
-dependencies = ["mcp>=1.10", "websockets>=13"]
+dependencies = ["mcp>=2", "websockets>=13"]
 
 [project.scripts]
 browsy = "browsy.server:main"

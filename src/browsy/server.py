@@ -2,11 +2,11 @@
 
 import os
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
 from .forms import Forms
 
-server = FastMCP("browsy", instructions="Reads and fills web forms in the browser that is already open. Never submits.")
+server = MCPServer("browsy", instructions="Reads and fills web forms in the browser that is already open. Never submits.")
 forms = Forms(os.environ.get("BROWSY_CDP_URL", "http://127.0.0.1:9222"))
 
 
@@ -17,7 +17,7 @@ def read_form() -> str:
 
 
 @server.tool()
-def fill_form(values: dict[str, str | bool | list[str]]) -> str:
+def fill_form(values: dict[str, str | int | bool | list[str]]) -> str:
     """Fill many fields in one call. Keys are field numbers from read_form. Use the choice's text for pick one, a list for pick any, true/false for yes/no. Reports anything not set. Does not submit."""
     return forms.fill(values)
 

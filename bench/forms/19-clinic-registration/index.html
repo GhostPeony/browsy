@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html><head><title>Riverbend Family Medicine - New Patient Registration</title>
+<style>
+body{font-family:Arial,sans-serif;font-size:13px;background:#f3f0ea;color:#333}
+#page{width:820px;margin:0 auto;background:#fff;padding:0 24px 24px;border-left:8px solid #7a9e3f}
+h1{color:#7a9e3f;font-weight:normal;margin:0;padding-top:16px}
+h2{font-size:15px;background:#eef4e2;padding:5px 8px;clear:both;margin:18px 0 8px}
+label.k{float:left;width:130px;clear:left;padding-top:4px}
+.v{margin:0 0 7px 135px}
+.cols span{display:inline-block;width:190px}
+.mobileOnly{display:none}
+.tip{color:#b00;font-size:11px}
+</style></head>
+<body><div id="page">
+<h1>Riverbend Family Medicine</h1>
+<p><a href="#">Our Providers</a> &bull; <a href="#">Patient Portal</a> &bull; <a href="#">Directions</a> &bull; <a href="#">Billing Questions</a></p>
+<p class="tip">Welcome! Some answers below were filled in from your doctor's referral. Please check them and correct anything that is wrong.</p>
+<form id="reg" name="reg" method="post" action="" onsubmit="return false" autocomplete="off">
+<div class="mobileOnly">
+ <p>First name <input type="text" name="m_ptFirst"></p><p>Last name <input type="text" name="m_ptLast"></p><p>Date of birth <input type="text" name="m_dob"></p><p>Cell phone <input type="text" name="m_ptPhone"></p>
+</div>
+<h2>Patient</h2>
+<label class="k">Legal name</label><div class="v"><input type="text" name="ptFirst" value="Jeanete" placeholder="First" size="16"> <input type="text" name="ptMI" placeholder="MI" size="2" maxlength="1"> <input type="text" name="ptLast" value="Kowalczyk" placeholder="Last" size="22"></div>
+<label class="k">Date of birth</label><div class="v"><input type="text" name="dobM" size="2" maxlength="2" placeholder="MM"> / <input type="text" name="dobD" size="2" maxlength="2" placeholder="DD"> / <input type="text" name="dobY" size="4" maxlength="4" placeholder="YYYY">
+ &nbsp; SSN <input type="text" name="ssnA" size="3" maxlength="3"> - <input type="text" name="ssnB" size="2" maxlength="2"> - <input type="text" name="ssnC" size="4" maxlength="4"></div>
+<label class="k">Sex</label><div class="v"><input type="radio" name="sex" value="F"> Female <input type="radio" name="sex" value="M"> Male
+ &nbsp;&nbsp; Marital status <select name="marital"><option value=""></option><option value="S">Single</option><option value="M">Married</option><option value="D">Divorced</option><option value="W">Widowed</option></select></div>
+<label class="k">Home address</label><div class="v"><input type="text" name="ptAddr" size="42" placeholder="Street"></div>
+<div class="v"><input type="text" name="ptCity" size="20" placeholder="City"> <select name="ptState"><option value="IN">Indiana</option><option value="KY">Kentucky</option><option value="OH" selected>Ohio</option><option value="WV">West Virginia</option></select> <input type="text" name="ptZip" size="5" maxlength="5" placeholder="ZIP"></div>
+<label class="k">Cell phone</label><div class="v"><input type="text" name="ptPhone" size="14" placeholder="###-###-####"> &nbsp; Language <select name="lang"><option value="en" selected>English</option><option value="es">Espa&ntilde;ol</option><option value="ne">Nepali</option><option value="ot">Other</option></select></div>
+<h2>Health history <small>(check all that apply)</small></h2>
+<div class="cols">
+<span><input type="checkbox" name="hx" value="AS"> Asthma</span>
+<span><input type="checkbox" name="hx" value="CA"> Cancer</span>
+<span><input type="checkbox" name="hx" value="DB"> Diabetes</span>
+<span><input type="checkbox" name="hx" value="EP"> Epilepsy</span>
+<span><input type="checkbox" name="hx" value="HB"> High blood pressure</span>
+<span><input type="checkbox" name="hx" value="HD"> Heart disease</span>
+<span><input type="checkbox" name="hx" value="KD"> Kidney disease</span>
+<span><input type="checkbox" name="hx" value="MG"> Migraine</span>
+<span><input type="checkbox" name="hx" value="TH"> Thyroid problem</span>
+<span><input type="checkbox" name="hx" value="NO"> None of these</span>
+</div>
+<p>Drug allergies:
+<input type="checkbox" name="alg" value="PEN"> Penicillin &nbsp;
+<input type="checkbox" name="alg" value="SUL"> Sulfa &nbsp;
+<input type="checkbox" name="alg" value="LAT"> Latex &nbsp;
+<input type="checkbox" name="alg" value="ASP"> Aspirin &nbsp;
+<input type="checkbox" name="alg" value="NKA"> No known drug allergies &nbsp;
+</p>
+<label class="k">Medications</label><div class="v"><textarea name="meds" rows="2" cols="50"></textarea></div>
+<h2>Insurance</h2>
+<label class="k">Company</label><div class="v"><select name="insCo"><option value="">Select your plan</option><option value="0102">Bluegrass Mutual</option><option value="0140">Medicaid</option><option value="0141">Medicare</option><option value="0316">Ohio State Employees Plan</option><option value="0317">Ohio Valley Health Plan</option><option value="0318">Ohio Valley Dental</option><option value="9999">Self pay</option></select></div>
+<label class="k">Member ID</label><div class="v"><input type="text" name="insId" size="16"> &nbsp; Group # <input type="text" name="insGrp" size="8"></div>
+<label class="k">Policy holder is</label><div class="v"><input type="radio" name="insHolder" value="SE"> Patient <input type="radio" name="insHolder" value="SP"> Patient's spouse <input type="radio" name="insHolder" value="PA"> Patient's parent</div>
+<label class="k">Is this visit due to a work injury?</label><div class="v"><select name="wc"><option value=""></option><option value="Y">Yes</option><option value="N">No</option></select> If yes, claim # <input type="text" name="wcNo" size="12"> Employer <input type="text" name="wcEmp" size="18"></div>
+<h2>Emergency contact</h2>
+<div class="v" style="margin-left:0"><input type="text" name="ecFirst" placeholder="First" size="14"> <input type="text" name="ecLast" placeholder="Last" size="20"> <input type="text" name="ecPhone" placeholder="###-###-####" size="13"> <select name="ecRel" title="Relationship to patient"><option value="">Relationship</option><option value="SP">Spouse</option><option value="PA">Parent</option><option value="CH">Child</option><option value="FR">Friend</option></select></div>
+<p style="text-align:center"><input type="submit" value="Submit Registration"></p>
+</form></div></body></html>

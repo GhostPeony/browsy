@@ -1,0 +1,26 @@
+{
+ "id": "16-bulky-pickup",
+ "split": "final",
+ "patterns": [
+  "popup-calendar",
+  "enable-by-checkbox",
+  "label-after-field",
+  "loose-radio",
+  "text-value-mismatch",
+  "title-only-labels",
+  "honeypot",
+  "distractor-newsletter"
+ ],
+ "task": "Schedule a bulky trash pickup for Leopold Achebe at 73 Juniper Loop, phone 505-555-0132. It's one refrigerator, and the Freon has already been removed; the technician's tag number is F-60218. Leopold will leave it in the alley. Pickup should be Thursday, June 17.",
+ "expect": {
+  "nm": "Leopold Achebe",
+  "adr": "73 Juniper Loop",
+  "tel": "505-555-0132",
+  "item": "APL",
+  "qty": "1",
+  "fr": true,
+  "frtag": "F-60218",
+  "spot": "A",
+  "pdate": "Thu 06/17/2010"
+ }
+}

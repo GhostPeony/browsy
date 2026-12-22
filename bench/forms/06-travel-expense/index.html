@@ -1,0 +1,110 @@
+<html><head><title>FinanceWeb - Travel Expense Report</title>
+<style>
+body{font-family:Arial;font-size:12px;background:#C0C0C0;margin:6px}
+td{font-size:12px}
+.win{background:#ECE9D8;border:2px outset #fff;width:780px;padding:0 0 10px}
+.ttl{background:#0A246A;color:#fff;font-weight:bold;padding:3px 6px}
+.ro{background:#DDD}
+.r0{background:#fff}.r1{background:#E6EEF8}
+.h td{background:#7A96DF;color:#fff;font-weight:bold;text-align:center}
+#calbox{position:absolute;display:none;background:#fff;border:2px outset #fff;padding:4px;z-index:9}
+#calbox td{text-align:center;width:22px;font-size:11px}
+</style>
+<script>
+var MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var tgt='',cy=2005,cm=9;
+function p2(n){return n<10?'0'+n:''+n;}
+function cal(n){tgt=n;draw();var a=document.forms.ter.elements[n],x=0,y=a.offsetHeight+2,e=a;while(e){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent;}var b=document.getElementById('calbox');b.style.left=x+'px';b.style.top=y+'px';b.style.display='block';}
+function mv(d){cm+=d;if(cm<0){cm=11;cy--;}if(cm>11){cm=0;cy++;}draw();}
+function pick(d){document.forms.ter.elements[tgt].value=p2(cm+1)+'/'+p2(d)+'/'+cy;shut();}
+function shut(){document.getElementById('calbox').style.display='none';}
+function draw(){var f=new Date(cy,cm,1).getDay(),n=new Date(cy,cm+1,0).getDate(),i,h='<table cellspacing=0 border=1><tr><td><a href="javascript:mv(-1)">&lt;<\/a><td colspan=5><b>'+MN[cm]+' '+cy+'<\/b><td><a href="javascript:mv(1)">&gt;<\/a><tr><td>S<td>M<td>T<td>W<td>T<td>F<td>S<tr>';
+for(i=0;i<f;i++)h+='<td>&nbsp;';for(i=1;i<=n;i++){h+='<td><a href="javascript:pick('+i+')">'+i+'<\/a>';if((i+f)%7==0)h+='<tr>';}
+document.getElementById('calbox').innerHTML=h+'<\/table><a href="javascript:shut()">close<\/a>';}
+function num(s){return parseFloat(String(s).replace(/[$,]/g,''))||0;}
+function amt(o){o.value=o.value==''?'':num(o.value).toFixed(2);tally();}
+function tally(){var f=document.forms.ter.elements,t=0,c=0,i,m=Math.round(num(f.miles.value)*40.5)/100;f.mileamt.value=m.toFixed(2);t=m;for(i=1;i<=5;i++){var a=num(f['ln'+i+'_amt'].value);t+=a;if(f['ln'+i+'_pd'].value=='C')c+=a;}
+f.tot.value=t.toFixed(2);f.card.value=c.toFixed(2);f.due.value=(t-c-num(f.adv.value)).toFixed(2);}
+</script></head><body>
+<div class="win"><div class="ttl">FinanceWeb 3.1 - Travel Expense Report (TER)</div>
+<p style="margin:6px"><a href="#">Main Menu</a> | <a href="#">My Reports</a> | <a href="#">Rates</a> | <a href="#">Policy</a> | <a href="#">Log Out</a></p>
+<form name="ter" method="post" action="" onsubmit="return false">
+<table cellpadding="3" style="margin:4px">
+<tr><td>Employee:<td><input name="emp" value="VORHAUS, ANNELIESE" size="24"><td>Emp. no.:<td><input name="empno" value="007315" size="8"><td>Report no.:<td><input name="rptno" value="T05-1188" size="9" readonly class="ro">
+<tr><td>Department:<td><select name="dept"><option value="">Select...
+<option value="4100">4100 - Administration<option value="4210">4210 - Street Maintenance<option value="4400">4400 - Water Treatment Plant<option value="4410">4410 - Water Distribution<option value="4420">4420 - Water Quality Lab<option value="4500">4500 - Wastewater<option value="4700">4700 - Fleet</select>
+<td>Destination:<td colspan="3"><input name="dest" size="28">
+<tr><td>Purpose:<td><input name="purp" size="32"><td>Departed:<td nowrap><input name="dep_dt" size="10" readonly class="ro"> <a href="javascript:cal('dep_dt')">[date]</a><td>Returned:<td nowrap><input name="ret_dt" size="10" readonly class="ro"> <a href="javascript:cal('ret_dt')">[date]</a>
+<tr><td colspan="6">Personal vehicle miles <input name="miles" size="5" onchange="tally()"> x $0.405 = $ <input name="mileamt" size="8" value="0.00" readonly class="ro">
+&nbsp;&nbsp; If rental car, agreement no. <input name="rental" size="12">
+</table>
+<table cellpadding="2" cellspacing="1" width="760" align="center">
+<tr class="h"><td>Ln<td>Date<td>Expense type<td>Amount ($)<td>Paid by<td>Receipt<br>attached?
+<tr class="r1"><td align="center">1</td><td nowrap><input name="ln1_dt" size="10" readonly class="ro"> <a href="javascript:cal('ln1_dt')">[date]</a></td><td><select name="ln1_cat"><option value="">--</option>
+<option value="AIR">Airfare</option>
+<option value="LDG">Lodging</option>
+<option value="MLB">Meals - Breakfast</option>
+<option value="MLL">Meals - Lunch</option>
+<option value="MLD">Meals - Dinner</option>
+<option value="PRK">Parking / Tolls</option>
+<option value="REG">Conference Registration</option>
+<option value="TXI">Taxi / Shuttle</option>
+<option value="OTH">Other</option>
+</select></td><td><input name="ln1_amt" size="8" onchange="amt(this)"></td><td><select name="ln1_pd" onchange="tally()"><option value="E">Employee</option><option value="C">Company Visa</option></select></td><td align="center"><input type="checkbox" name="ln1_rc" value="Y"></td></tr>
+<tr class="r0"><td align="center">2</td><td nowrap><input name="ln2_dt" size="10" readonly class="ro"> <a href="javascript:cal('ln2_dt')">[date]</a></td><td><select name="ln2_cat"><option value="">--</option>
+<option value="AIR">Airfare</option>
+<option value="LDG">Lodging</option>
+<option value="MLB">Meals - Breakfast</option>
+<option value="MLL">Meals - Lunch</option>
+<option value="MLD">Meals - Dinner</option>
+<option value="PRK">Parking / Tolls</option>
+<option value="REG">Conference Registration</option>
+<option value="TXI">Taxi / Shuttle</option>
+<option value="OTH">Other</option>
+</select></td><td><input name="ln2_amt" size="8" onchange="amt(this)"></td><td><select name="ln2_pd" onchange="tally()"><option value="E">Employee</option><option value="C">Company Visa</option></select></td><td align="center"><input type="checkbox" name="ln2_rc" value="Y"></td></tr>
+<tr class="r1"><td align="center">3</td><td nowrap><input name="ln3_dt" size="10" readonly class="ro"> <a href="javascript:cal('ln3_dt')">[date]</a></td><td><select name="ln3_cat"><option value="">--</option>
+<option value="AIR">Airfare</option>
+<option value="LDG">Lodging</option>
+<option value="MLB">Meals - Breakfast</option>
+<option value="MLL">Meals - Lunch</option>
+<option value="MLD">Meals - Dinner</option>
+<option value="PRK">Parking / Tolls</option>
+<option value="REG">Conference Registration</option>
+<option value="TXI">Taxi / Shuttle</option>
+<option value="OTH">Other</option>
+</select></td><td><input name="ln3_amt" size="8" onchange="amt(this)"></td><td><select name="ln3_pd" onchange="tally()"><option value="E">Employee</option><option value="C">Company Visa</option></select></td><td align="center"><input type="checkbox" name="ln3_rc" value="Y"></td></tr>
+<tr class="r0"><td align="center">4</td><td nowrap><input name="ln4_dt" size="10" readonly class="ro"> <a href="javascript:cal('ln4_dt')">[date]</a></td><td><select name="ln4_cat"><option value="">--</option>
+<option value="AIR">Airfare</option>
+<option value="LDG">Lodging</option>
+<option value="MLB">Meals - Breakfast</option>
+<option value="MLL">Meals - Lunch</option>
+<option value="MLD">Meals - Dinner</option>
+<option value="PRK">Parking / Tolls</option>
+<option value="REG">Conference Registration</option>
+<option value="TXI">Taxi / Shuttle</option>
+<option value="OTH">Other</option>
+</select></td><td><input name="ln4_amt" size="8" onchange="amt(this)"></td><td><select name="ln4_pd" onchange="tally()"><option value="E">Employee</option><option value="C">Company Visa</option></select></td><td align="center"><input type="checkbox" name="ln4_rc" value="Y"></td></tr>
+<tr class="r1"><td align="center">5</td><td nowrap><input name="ln5_dt" size="10" readonly class="ro"> <a href="javascript:cal('ln5_dt')">[date]</a></td><td><select name="ln5_cat"><option value="">--</option>
+<option value="AIR">Airfare</option>
+<option value="LDG">Lodging</option>
+<option value="MLB">Meals - Breakfast</option>
+<option value="MLL">Meals - Lunch</option>
+<option value="MLD">Meals - Dinner</option>
+<option value="PRK">Parking / Tolls</option>
+<option value="REG">Conference Registration</option>
+<option value="TXI">Taxi / Shuttle</option>
+<option value="OTH">Other</option>
+</select></td><td><input name="ln5_amt" size="8" onchange="amt(this)"></td><td><select name="ln5_pd" onchange="tally()"><option value="E">Employee</option><option value="C">Company Visa</option></select></td><td align="center"><input type="checkbox" name="ln5_rc" value="Y"></td></tr>
+</table>
+<table align="right" cellpadding="2" style="margin:8px">
+<tr><td>Total expenses (incl. mileage)<td><input name="tot" size="9" value="0.00" readonly class="ro">
+<tr><td>Less charged to company Visa<td><input name="card" size="9" value="0.00" readonly class="ro">
+<tr><td>Less cash advance received<td><input name="adv" size="9" value="0.00" onchange="amt(this)">
+<tr><td><b>Due employee</b><td><input name="due" size="9" value="0.00" readonly class="ro">
+</table>
+<div style="padding:8px"><font color="red" size="1">Dates cannot be typed. Click [date] to choose from the calendar.</font><br><br>
+<fieldset style="width:330px"><legend>Accounting only</legend>Audit code <input name="aud" size="4"> Fund <input name="fund" size="5"> Voucher <input name="vch" size="8"></fieldset><br>
+<input type="submit" value="Submit for Approval"> <input type="button" value="Save Draft"></div>
+<br clear="all"></form></div>
+<div id="calbox"></div>
+</body></html>

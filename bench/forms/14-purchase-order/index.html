@@ -1,0 +1,47 @@
+<HTML><HEAD><TITLE>KFS Online Order Entry</TITLE>
+<STYLE>BODY,TD{font-family:Arial,Helvetica;font-size:11px} INPUT,SELECT{font-size:11px} .bar{background:#CC6600;color:white;font-weight:bold}</STYLE>
+<SCRIPT LANGUAGE="JavaScript">
+function calc(){var f=document.PO,s=0,q,p,i;for(i=1;i<=4;i++){q=parseFloat(f['qty'+i].value)||0;p=parseFloat(f['prc'+i].value)||0;f['ext'+i].value=(q*p).toFixed(2);s+=q*p;}
+f.subt.value=s.toFixed(2);f.tot.value=(s+(parseFloat(f.frt.value)||0)).toFixed(2);}
+function money(o){var v=parseFloat(o.value.replace(/[$,]/g,''));o.value=isNaN(v)?'':v.toFixed(2);calc();}
+function shp(c){var a=['shnam','shatt','shadr','shcty','shst','shzip'],i;for(i=0;i<a.length;i++){document.PO[a[i]].disabled=!c.checked;if(!c.checked)document.PO[a[i]].value='';}}
+</SCRIPT></HEAD>
+<BODY BGCOLOR=WHITE MARGINHEIGHT=0 MARGINWIDTH=0 LEFTMARGIN=0 TOPMARGIN=0>
+<TABLE WIDTH=770 CELLSPACING=0 CELLPADDING=5 BGCOLOR="#333333"><TR><TD><FONT COLOR="#FF9933" SIZE=5><B>KETTERING FASTENER &amp; SUPPLY</B></FONT><TD ALIGN=RIGHT VALIGN=BOTTOM><FONT COLOR=WHITE>Catalog &nbsp;|&nbsp; <B>Order Entry</B> &nbsp;|&nbsp; Order Status &nbsp;|&nbsp; Log Off</FONT></TABLE>
+<FORM NAME="PO" METHOD=POST ACTION="" onSubmit="return false">
+<TABLE WIDTH=770 CELLPADDING=4 CELLSPACING=0><TR VALIGN=TOP>
+<TD WIDTH=390>
+ <TABLE BORDER=1 CELLSPACING=0 CELLPADDING=3 WIDTH=380>
+ <TR CLASS=bar><TD COLSPAN=2>Customer
+ <TR><TD>Account no.<TD><INPUT NAME="acct" VALUE="K-77120" SIZE=10>
+ <TR><TD>Your P.O. number<TD><INPUT NAME="po" SIZE=14>
+ <TR><TD>Buyer<TD><INPUT NAME="buyer" SIZE=26>
+ <TR><TD>Buyer's phone<BR><FONT SIZE=1>999-999-9999</FONT><TD><INPUT NAME="ph" SIZE=13 MAXLENGTH=12>
+ <TR><TD>Date required<TD><INPUT NAME="rm" SIZE=2 MAXLENGTH=2>/<INPUT NAME="rd" SIZE=2 MAXLENGTH=2>/<INPUT NAME="ry" SIZE=2 MAXLENGTH=2> <FONT SIZE=1>MM/DD/YY</FONT>
+ <TR><TD>Ship via<TD><SELECT NAME="via"><OPTION VALUE="BEST">Best Way<OPTION VALUE="UPSG">UPS Ground<OPTION VALUE="UPS2">UPS 2nd Day<OPTION VALUE="UPSO">UPS Next Day<OPTION VALUE="FDXO">FedEx Overnight<OPTION VALUE="LTL">Common Carrier<OPTION VALUE="WC">Will Call</SELECT>
+ <TR><TD>Terms<TD><INPUT TYPE=radio NAME="trm" VALUE="10">2% 10 <INPUT TYPE=radio NAME="trm" VALUE="30">Net 30 <INPUT TYPE=radio NAME="trm" VALUE="60">Net 60 <INPUT TYPE=radio NAME="trm" VALUE="CC">Credit card
+ <TR><TD><FONT SIZE=1>Card number<BR>(credit card orders only)</FONT><TD><INPUT NAME="ccno" SIZE=17>
+ </TABLE>
+<TD>
+ <TABLE BORDER=1 CELLSPACING=0 CELLPADDING=3 WIDTH=360>
+ <TR CLASS=bar><TD COLSPAN=2>Ship To
+ <TR><TD COLSPAN=2 BGCOLOR="#FFF0DD">Ship to an address other than the one on file <INPUT TYPE=checkbox NAME="shdif" VALUE="Y" onClick="shp(this)">
+ <TR><TD>Company<TD><INPUT NAME="shnam" SIZE=32 DISABLED>
+ <TR><TD>Attention<TD><INPUT NAME="shatt" SIZE=32 DISABLED>
+ <TR><TD>Street<TD><INPUT NAME="shadr" SIZE=32 DISABLED>
+ <TR><TD>City, State, Zip<TD><INPUT NAME="shcty" SIZE=15 DISABLED> <INPUT NAME="shst" SIZE=2 MAXLENGTH=2 DISABLED> <INPUT NAME="shzip" SIZE=5 MAXLENGTH=10 DISABLED>
+ </TABLE>
+ <P ALIGN=RIGHT>OK to back-order <INPUT TYPE=checkbox NAME="bo" VALUE="Y" CHECKED> &nbsp;&nbsp;&nbsp; Partial shipments OK <INPUT TYPE=checkbox NAME="ptl" VALUE="Y">
+</TABLE>
+<TABLE WIDTH=770 BORDER=1 CELLSPACING=0 CELLPADDING=2>
+<TR CLASS=bar ALIGN=CENTER><TD>Ln<TD>Item No.<TD>Description<TD>U/M<TD>Qty<TD>Unit Price<TD>Extension
+<TR><TD ALIGN=CENTER><FONT SIZE=1>1</FONT><TD><INPUT NAME="itm1" SIZE=11><TD><INPUT NAME="dsc1" SIZE=24><TD><SELECT NAME="uom1"><OPTION>EA<OPTION>BX<OPTION>CS<OPTION>FT</SELECT><TD><INPUT NAME="qty1" SIZE=5 onChange="calc()"><TD><INPUT NAME="prc1" SIZE=8 onChange="money(this)"><TD><INPUT NAME="ext1" SIZE=9 VALUE="0.00" READONLY STYLE="background:#EEE;text-align:right">
+<TR><TD ALIGN=CENTER><FONT SIZE=1>2</FONT><TD><INPUT NAME="itm2" SIZE=11><TD><INPUT NAME="dsc2" SIZE=24><TD><SELECT NAME="uom2"><OPTION>EA<OPTION>BX<OPTION>CS<OPTION>FT</SELECT><TD><INPUT NAME="qty2" SIZE=5 onChange="calc()"><TD><INPUT NAME="prc2" SIZE=8 onChange="money(this)"><TD><INPUT NAME="ext2" SIZE=9 VALUE="0.00" READONLY STYLE="background:#EEE;text-align:right">
+<TR><TD ALIGN=CENTER><FONT SIZE=1>3</FONT><TD><INPUT NAME="itm3" SIZE=11><TD><INPUT NAME="dsc3" SIZE=24><TD><SELECT NAME="uom3"><OPTION>EA<OPTION>BX<OPTION>CS<OPTION>FT</SELECT><TD><INPUT NAME="qty3" SIZE=5 onChange="calc()"><TD><INPUT NAME="prc3" SIZE=8 onChange="money(this)"><TD><INPUT NAME="ext3" SIZE=9 VALUE="0.00" READONLY STYLE="background:#EEE;text-align:right">
+<TR><TD ALIGN=CENTER><FONT SIZE=1>4</FONT><TD><INPUT NAME="itm4" SIZE=11><TD><INPUT NAME="dsc4" SIZE=24><TD><SELECT NAME="uom4"><OPTION>EA<OPTION>BX<OPTION>CS<OPTION>FT</SELECT><TD><INPUT NAME="qty4" SIZE=5 onChange="calc()"><TD><INPUT NAME="prc4" SIZE=8 onChange="money(this)"><TD><INPUT NAME="ext4" SIZE=9 VALUE="0.00" READONLY STYLE="background:#EEE;text-align:right">
+<TR><TD COLSPAN=6 ALIGN=RIGHT>Subtotal<TD><INPUT NAME="subt" SIZE=9 VALUE="0.00" READONLY STYLE="background:#EEE;text-align:right">
+<TR><TD COLSPAN=6 ALIGN=RIGHT>Freight (if quoted)<TD><INPUT NAME="frt" SIZE=9 VALUE="0.00" onChange="money(this)" STYLE="text-align:right">
+<TR><TD COLSPAN=6 ALIGN=RIGHT><B>Order total</B><TD><INPUT NAME="tot" SIZE=9 VALUE="0.00" READONLY STYLE="background:#EEE;text-align:right">
+</TABLE>
+<P>&nbsp;<INPUT TYPE=submit VALUE="Place Order"> <FONT COLOR="#CC0000">Do not hit Place Order more than once!</FONT> &nbsp; Quote ref. (optional) <INPUT NAME="qref" SIZE=10>
+</FORM></BODY></HTML>

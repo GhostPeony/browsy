@@ -1,0 +1,36 @@
+{
+ "id": "03-dmv-address-change",
+ "split": "final",
+ "patterns": [
+  "validation-errors",
+  "prefilled-correct",
+  "prefilled-keep",
+  "label-left-cell",
+  "repeated-section-labels",
+  "grid-rows",
+  "text-value-mismatch",
+  "loose-radio",
+  "yesno-mixed",
+  "not-applicable",
+  "distractor-search"
+ ],
+ "task": "Oren Baptiste tried to send this driver's license address change a minute ago and the site bounced it. Finish it. Here is the correct information:\n\nLicense number H48221706, born June 3, 1971. Moving from 40 Osprey Point, Tidewell 23499 to 915 Alder Crossing, Apt 12, Fennimore Park, zip 22999, in Lorimer County. The move takes effect April 30, 2004. Mail goes to the new home address. Phone 804-555-0104, email obaptiste@example.com.\n\nTwo vehicles need the new address: a car with plate KRT5519 and a motorcycle with plate MC20877.\n\nOren doesn't want to update voter registration, and does want to stay an organ donor. The PIN is 0552. Oren certifies that it's all true.",
+ "expect": {
+  "dlno": "H48221706",
+  "dob": "06/03/1971",
+  "nStreet": "915 Alder Crossing",
+  "nUnit": "12",
+  "nZip": "22999",
+  "nCounty": "109",
+  "effDate": "04/30/2004",
+  "phone": "804-555-0104",
+  "email": "obaptiste@example.com",
+  "plate1": "KRT5519",
+  "vtype1": "P",
+  "plate2": "MC20877",
+  "vtype2": "M",
+  "voter": "N",
+  "pin": "0552",
+  "cert": true
+ }
+}

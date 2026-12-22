@@ -1,0 +1,47 @@
+<HTML><HEAD><TITLE>Pell County Registrar of Vital Records</TITLE>
+<STYLE>
+BODY{background:#FAF7F0;font-family:"Book Antiqua",Georgia,serif;font-size:13px}
+TD{font-size:13px}
+.q{text-align:right;color:#5A2A27;white-space:nowrap}
+.band{background:#5A2A27;color:#F7E7CE;padding:3px 8px;font-weight:bold}
+.half{width:450px;border:1px solid #5A2A27;margin:4px}
+#who{float:right}
+#cert{float:left}
+.cap{font-size:10px;color:#777}
+</STYLE>
+<SCRIPT>
+function cap(o){o.value=o.value.toUpperCase();}
+function due(){var f=document.V,n=parseInt(f.X31.value,10)||0,x=f.X32[1].checked?18:0;f.X33.value=(n*15+x).toFixed(2);}
+</SCRIPT></HEAD>
+<BODY>
+<DIV STYLE="width:930px">
+<H2 ALIGN=CENTER STYLE="color:#5A2A27;margin-bottom:0">Pell County Registrar of Vital Records</H2>
+<P ALIGN=CENTER><A HREF="#">Births</A> &middot; <A HREF="#">Marriages</A> &middot; <A HREF="#">Deaths</A> &middot; <A HREF="#">Genealogy</A> &middot; <A HREF="#">Hours</A></P>
+<P><FONT COLOR="#CC0000">Complete BOTH boxes. The left box is about the person named on the certificate. The right box is about you.</FONT></P>
+<FORM NAME="V" METHOD=POST ACTION="" onSubmit="return false">
+<DIV CLASS=half ID="who"><DIV CLASS=band>Your information</DIV>
+<TABLE DIR=RTL WIDTH=440 CELLPADDING=3>
+<TR><TD DIR=LTR><INPUT TYPE=TEXT NAME="X22" SIZE=1 MAXLENGTH=1><TD DIR=LTR CLASS=q>M.I.<TD DIR=LTR><INPUT TYPE=TEXT NAME="X21" SIZE=14><TD DIR=LTR CLASS=q>First name
+<TR><TD DIR=LTR COLSPAN=3><INPUT TYPE=TEXT NAME="X23" SIZE=26><TD DIR=LTR CLASS=q>Last name
+<TR><TD DIR=LTR COLSPAN=3><INPUT TYPE=TEXT NAME="X24" SIZE=34><TD DIR=LTR CLASS=q>Street
+<TR><TD DIR=LTR><INPUT TYPE=TEXT NAME="X26" SIZE=2 MAXLENGTH=2><TD DIR=LTR CLASS=q>State<TD DIR=LTR><INPUT TYPE=TEXT NAME="X25" SIZE=14><TD DIR=LTR CLASS=q>City
+<TR><TD DIR=LTR><INPUT TYPE=TEXT NAME="X28" SIZE=12 MAXLENGTH=12><BR><SPAN CLASS=cap>###-###-####</SPAN><TD DIR=LTR CLASS=q>Phone<TD DIR=LTR><INPUT TYPE=TEXT NAME="X27" SIZE=5 MAXLENGTH=5><TD DIR=LTR CLASS=q>Zip
+<TR><TD DIR=LTR><SELECT NAME="X30"><OPTION VALUE="">choose<OPTION VALUE="P">Passport<OPTION VALUE="S">School<OPTION VALUE="B">Benefits<OPTION VALUE="L">Lost original<OPTION VALUE="O">Other</SELECT><TD DIR=LTR CLASS=q>Reason<TD DIR=LTR><SELECT NAME="X29"><OPTION VALUE="">choose<OPTION VALUE="00">Person on the certificate<OPTION VALUE="01">Mother<OPTION VALUE="02">Father<OPTION VALUE="03">Legal guardian<OPTION VALUE="04">Attorney<OPTION VALUE="09">Other</SELECT><TD DIR=LTR CLASS=q>You are the
+<TR><TD DIR=LTR COLSPAN=3><INPUT TYPE=TEXT NAME="X34" SIZE=10> <SPAN CLASS=cap>(attorneys only)</SPAN><TD DIR=LTR CLASS=q>Attorney bar no.
+</TABLE></DIV>
+<DIV CLASS=half ID="cert"><DIV CLASS=band>Person on the certificate</DIV>
+<TABLE DIR=RTL WIDTH=440 CELLPADDING=3>
+<TR><TD DIR=LTR><INPUT TYPE=TEXT NAME="X12" SIZE=10 onBlur="cap(this)"><TD DIR=LTR CLASS=q>Middle<TD DIR=LTR><INPUT TYPE=TEXT NAME="X11" SIZE=14 onBlur="cap(this)"><TD DIR=LTR CLASS=q>First name
+<TR><TD DIR=LTR COLSPAN=3><INPUT TYPE=TEXT NAME="X13" SIZE=26 onBlur="cap(this)"><TD DIR=LTR CLASS=q>Last name at birth
+<TR><TD DIR=RTL ALIGN=LEFT><INPUT TYPE=TEXT NAME="X14Y" SIZE=4 MAXLENGTH=4 DIR=LTR> / <INPUT TYPE=TEXT NAME="X14D" SIZE=2 MAXLENGTH=2 DIR=LTR> / <INPUT TYPE=TEXT NAME="X14M" SIZE=2 MAXLENGTH=2 DIR=LTR><DIV DIR=LTR CLASS=cap ALIGN=LEFT>MM / DD / YYYY</DIV><TD DIR=LTR CLASS=q>Born on<TD DIR=LTR><SELECT NAME="X15"><OPTION VALUE="">--<OPTION VALUE="F">Female<OPTION VALUE="M">Male</SELECT><TD DIR=LTR CLASS=q>Sex
+<TR><TD DIR=LTR COLSPAN=3><INPUT TYPE=TEXT NAME="X16" SIZE=26><TD DIR=LTR CLASS=q>Hospital
+<TR><TD DIR=LTR COLSPAN=3><INPUT TYPE=TEXT NAME="X17" SIZE=26><TD DIR=LTR CLASS=q>City of birth
+<TR><TD DIR=LTR><INPUT TYPE=TEXT NAME="X18L" SIZE=13 onBlur="cap(this)"><TD DIR=LTR CLASS=q>Maiden name<TD DIR=LTR><INPUT TYPE=TEXT NAME="X18F" SIZE=12 onBlur="cap(this)"><TD DIR=LTR CLASS=q>Mother's first
+<TR><TD DIR=LTR><INPUT TYPE=TEXT NAME="X19L" SIZE=13 onBlur="cap(this)"><TD DIR=LTR CLASS=q>Last name<TD DIR=LTR><INPUT TYPE=TEXT NAME="X19F" SIZE=12 onBlur="cap(this)"><TD DIR=LTR CLASS=q>Father's first
+</TABLE></DIV>
+<DIV STYLE="clear:both;padding:8px;border:1px solid #5A2A27;margin:4px;width:900px">
+How many certified copies at $15.00 each? <INPUT TYPE=TEXT NAME="X31" SIZE=2 MAXLENGTH=2 onChange="due()"> &nbsp;&nbsp; Send by
+<INPUT TYPE=RADIO NAME="X32" VALUE="M" onClick="due()">Regular mail <INPUT TYPE=RADIO NAME="X32" VALUE="X" onClick="due()">Express (+$18.00) &nbsp;&nbsp; Amount due $ <INPUT TYPE=TEXT NAME="X33" SIZE=7 VALUE="0.00" READONLY></DIV>
+<DIV STYLE="background:#E5DCC8;padding:6px;margin:4px;width:900px"><FONT SIZE=1>REGISTRAR USE &nbsp; Vol. <INPUT NAME="Z1" SIZE=4> Page <INPUT NAME="Z2" SIZE=4> ID seen <INPUT TYPE=CHECKBOX NAME="Z3" VALUE="1"> Clerk <INPUT NAME="Z4" SIZE=4></FONT></DIV>
+<CENTER><INPUT TYPE=SUBMIT VALUE="Send Request"></CENTER>
+</FORM></DIV></BODY></HTML>

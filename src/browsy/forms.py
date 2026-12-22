@@ -9,7 +9,7 @@ from .browser import PageGone, open_tab
 PAGE = files(__package__).joinpath("page.js").read_text(encoding="utf-8")
 MAX_OPTIONS = 40
 ROUNDS = 12
-ELSEWHERE = {"password": "password, use the browser's own tools", "file": "file upload, use the browser's own tools"}
+ELSEWHERE = {"file": "file upload, use the browser's own tools"}
 
 
 def _options(options: list[str]) -> str:
@@ -49,7 +49,7 @@ def _line(entry: dict) -> str:
             bits.append("part {} of {}".format(*entry["part"]))
         if entry.get("row"):
             bits.append(f"row {entry['row']}")
-        if kind == "text":
+        if kind in ("text", "password"):
             if entry.get("max") and (entry.get("part") or entry["max"] <= 40):
                 bits.append(f"max {entry['max']}")
             if entry.get("long"):
@@ -91,7 +91,7 @@ class Forms:
         repeats: dict[tuple, list[dict]] = {}
         for entry in page["entries"]:
             if entry["label"]:
-                repeats.setdefault((entry["section"], entry["label"], tuple(entry.get("part") or ()), entry["options"][0] if entry["kind"] == "check" else None), []).append(entry)
+                repeats.setdefault((entry["section"], entry["label"], entry.get("hint"), tuple(entry.get("part") or ()), entry["options"][0] if entry["kind"] == "check" else None), []).append(entry)
         for group in repeats.values():
             if len(group) > 1:
                 for row, entry in enumerate(group, 1):

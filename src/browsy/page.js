@@ -43,82 +43,127 @@
     return out;
   }
 
-  // Visible text, joined into runs that sit together on one line.
-  function textRuns(doc) {
-    const runs = [], range = doc.createRange();
+  // Walk the page in order. Returns text runs that sit together on one line, and the order of
+  // runs, controls and line breaks. Wide gaps ("No &nbsp; Report #") separate two pieces of text.
+  function layout(doc) {
+    const runs = [], order = [], range = doc.createRange();
     let run = null;
+    const add = (el, block, text, r) => {
+      if (run && run.block === block && r.top < run.bottom - 3 && r.bottom > run.top + 3) {
+        run.pieces.push(text); run.els.push(el);
+        run.left = Math.min(run.left, r.left); run.right = Math.max(run.right, r.right);
+        run.top = Math.min(run.top, r.top); run.bottom = Math.max(run.bottom, r.bottom);
+      } else {
+        run = { pieces: [text], block, els: [el], left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+        runs.push(run); order.push(run);
+      }
+    };
     const walk = node => {
       for (const n of node.childNodes) {
         if (n.nodeType === 3) {
-          if (!n.data.trim()) continue;
-          range.selectNodeContents(n);
-          const r = range.getBoundingClientRect(), el = n.parentElement;
-          if (r.width < 1 || !shown(el)) continue;
+          const el = n.parentElement;
+          if (!n.data.trim()) { if (/\u00a0\s|\s\u00a0/.test(n.data)) run = null; else if (run) run.pieces.push(" "); continue; }
+          if (!shown(el)) continue;
           const block = el.closest(BLOCK) || doc.body;
-          if (run && run.block === block && r.top < run.bottom - 3 && r.bottom > run.top + 3) {
-            run.text += " " + n.data; run.els.push(el);
-            run.left = Math.min(run.left, r.left); run.right = Math.max(run.right, r.right);
-            run.top = Math.min(run.top, r.top); run.bottom = Math.max(run.bottom, r.bottom);
-          } else {
-            run = { text: n.data, block, els: [el], left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-            runs.push(run);
+          let at = 0;
+          for (const piece of n.data.split(/(\s*\u00a0\s+|\s+\u00a0\s*)/)) {
+            if (piece.trim()) {
+              range.setStart(n, at); range.setEnd(n, at + piece.length);
+              // A long text wraps over several lines; its last line is what sits beside a control.
+              const rects = [...range.getClientRects()].filter(r => r.width > 1);
+              if (rects.length) add(el, block, piece, { left: Math.min(...rects.map(r => r.left)), right: rects.at(-1).right, top: rects[0].top, bottom: rects.at(-1).bottom });
+            } else if (piece) run = null;
+            at += piece.length;
           }
         } else if (n.nodeType === 1) {
           if (n.matches("script,style,noscript,option,template")) continue;
-          if (n.matches(CONTROL)) { run = null; continue; }
-          if (n.tagName === "BR") { run = null; continue; }
+          if (n.matches(CONTROL)) { run = null; order.push(n); continue; }
+          if (n.tagName === "BR") { run = null; order.push("break"); continue; }
           walk(n);
         }
       }
     };
     walk(doc.body);
-    for (const r of runs) r.text = clean(r.text);
-    return runs.filter(r => r.text);
+    for (const r of runs) {
+      // A row of links is navigation, not a label. Keep only what isn't a link.
+      const text = r.pieces.filter(p => p !== " ");
+      const linked = r.els.map(e => e.closest("a[href]"));
+      r.text = clean(new Set(linked.filter(Boolean)).size > 2 ? text.filter((_, i) => !linked[i]).join(" ").replace(/^[\s|:>•·-]+/, "") : r.pieces.join(""));
+    }
+    return { runs: runs.filter(r => r.text), order };
   }
 
   function readDoc(d) {
     const { doc } = d;
     if (!doc.body) return [];
-    const runs = textRuns(doc), words = runs.filter(r => wordy(r.text));
+    const { runs, order } = layout(doc), words = runs.filter(r => wordy(r.text));
     const all = controls(d).filter(c => usable(c.e));
     for (const c of all) {
       const r = c.e.getBoundingClientRect();
-      Object.assign(c, { left: r.left, right: r.right, top: r.top, bottom: r.bottom, mid: (r.top + r.bottom) / 2,
+      Object.assign(c, { left: r.left, right: r.right, top: r.top, bottom: r.bottom, at: order.indexOf(c.e),
         block: c.e.closest(BLOCK) || doc.body, button: BUTTON.test(c.e.type) || c.e.tagName === "BUTTON" });
     }
     const fields = all.filter(c => !c.button), used = new Set();
     const sameLine = (a, b) => a.top < b.bottom - 2 && a.bottom > b.top + 2;
+    const nearest = (list, dist) => list.reduce((m, r) => !m || dist(r) < dist(m) ? r : m, null);
     const between = (a, b, skip) => fields.some(o => !skip.includes(o) && sameLine(o, b) && o.left >= a.right - 4 && o.right <= b.left + 4);
 
-    // Boxes in one cell with only punctuation between them are parts of one value.
+    // Boxes with only punctuation between them are parts of one value, even if one wraps to the next line.
     const groups = [];
     for (const c of fields) {
       const g = groups.at(-1), p = g?.at(-1);
-      const joined = p && [p, c].every(x => /^(text|tel|number|select-one)$/.test(x.e.type)) && p.block === c.block && sameLine(p, c) &&
-        c.left - p.right < 60 && !words.some(w => w.left >= p.right - 4 && w.right <= c.left + 4 && sameLine(w, c)) &&
-        !(c.e.labels?.length);
+      const joined = p && p.e.tagName === c.e.tagName && [p, c].every(x => /^(text|tel|number|select-one)$/.test(x.e.type) && !x.e.labels?.length) &&
+        p.block === c.block && !order.slice(p.at + 1, c.at).some(x => x === "break" || (x.text && wordy(x.text)));
       if (joined) g.push(c); else groups.push([c]);
     }
     const partsOf = new Map(groups.flatMap(g => g.map(c => [c, g])));
 
-    const own = c => {
-      const by = c.e.getAttribute("aria-labelledby");
-      const text = by ? by.split(/\s+/).map(id => doc.getElementById(id)?.textContent).join(" ")
-        : [...(c.e.labels || [])].map(l => { const k = l.cloneNode(true); k.querySelectorAll(CONTROL).forEach(x => x.remove()); return k.textContent; }).join(" ");
-      if (clean(text)) for (const r of runs) if ([...(c.e.labels || [])].some(l => r.els.some(x => l.contains(x)))) used.add(r);
-      return clean(text) || clean(c.e.getAttribute("aria-label"));
+    // A label can run over several lines. Take all of it, and remember that it has been used.
+    const whole = (r, bar = []) => {
+      if (!r) return "";
+      let set = [r];
+      if (!r.block.querySelector(CONTROL)) set = runs.filter(x => x.block === r.block);
+      else for (let i = order.indexOf(r) - 1; i >= 0; i--) {
+        const x = order[i];
+        if (x === "break") continue;
+        if (!x.text || x.block !== r.block || x.bottom > set[0].top + 3 || bar.includes(x)) break;
+        set.unshift(x);
+      }
+      const text = set.map(x => x.text).join(" ");
+      if (text.length > 140) set = [r];
+      set.forEach(x => used.add(x));
+      return text.length > 140 ? r.text : text;
     };
-    const nearest = (list, dist) => list.reduce((m, r) => !m || dist(r) < dist(m) ? r : m, null);
-    const leftOf = (c, g, bar = []) => nearest(words.filter(r => !bar.includes(r) && sameLine(r, c) && r.right <= g[0].left + 6 && !between(r, g[0], g)), r => g[0].left - r.right);
+    const own = c => {
+      const by = c.e.getAttribute("aria-labelledby"), labels = [...(c.e.labels || [])];
+      const text = clean(by ? by.split(/\s+/).map(id => doc.getElementById(id)?.textContent).join(" ")
+        : labels.map(l => { const k = l.cloneNode(true); k.querySelectorAll(CONTROL).forEach(x => x.remove()); return k.textContent; }).join(" "));
+      if (text) for (const r of runs) if (labels.some(l => r.els.some(x => l.contains(x)))) used.add(r);
+      return text || clean(c.e.getAttribute("aria-label"));
+    };
+    // Text in a neighbouring cell only labels this control if that cell isn't a whole form of its own (a sidebar isn't a label).
+    const neighbour = (r, c) => {
+      let cell = c.e;
+      while (cell.parentElement && !cell.parentElement.contains(r.block)) cell = cell.parentElement;
+      if (cell === c.e || r.block.contains(c.e)) return true;
+      const inside = fields.filter(o => cell.contains(o.e));
+      return inside.every(o => sameLine(o, c) || isCheck(o.e)) || !words.some(w => cell.contains(w.block));
+    };
+    const leftOf = (c, g, bar = []) => {
+      const box = { left: g[0].left, top: Math.min(...g.map(o => o.top)), bottom: Math.max(...g.map(o => o.bottom)) };
+      return nearest(words.filter(r => !bar.includes(r) && sameLine(r, box) && r.right <= box.left + 6 && neighbour(r, c) && !between(r, box, g)), r => box.left - r.right);
+    };
     const above = (c, bar = []) => {
       const table = c.e.closest("table");
-      return nearest(words.filter(r => !bar.includes(r) && r.bottom <= c.top + 4 && r.left < c.right && r.right > c.left - 4 &&
-        (c.top - r.bottom < 45 || (table && table.contains(r.block) && !r.block.contains(c.e) && r.block.closest("table") === table &&
-          fields.some(o => o !== c && o.bottom <= c.top && o.top >= r.bottom - 4 && o.left < c.right && o.right > c.left)))), r => c.top - r.bottom);
+      const column = r => table && r.block.closest("table") === table && !r.block.contains(c.e) &&
+        fields.some(o => o !== c && o.bottom <= c.top + 4 && o.top >= r.bottom - 4 && o.left < c.right && o.right > c.left);
+      return nearest(words.filter(r => !bar.includes(r) && !leads(r) && r.bottom <= c.top + 4 && r.left < c.right && r.right > c.left - 4 &&
+        (c.top - r.bottom < 45 || column(r))), r => c.top - r.bottom);
     };
     const rightOf = (c, gap) => nearest(words.filter(r => sameLine(r, c) && r.left >= c.right - 4 && r.left - c.right < gap &&
       !fields.some(o => o !== c && sameLine(o, c) && o.left >= c.right - 4 && o.right <= r.left + 4)), r => r.left);
-    const leads = r => fields.some(o => sameLine(o, r) && o.left >= r.right - 4 && o.left - r.right < 60);
+    // Does this text sit just before another control on its line? Then it belongs to that one.
+    const leads = r => fields.some(o => sameLine(o, r) && o.left >= r.right - 4 && !words.some(w => w !== r && sameLine(w, r) && w.left >= r.right - 4 && w.right <= o.left + 4));
 
     // Text beside a radio or checkbox. Decide per line whether it sits on the left or right.
     const optionText = new Map(), taken = new Set();
@@ -126,14 +171,14 @@
     for (const c of checks) {
       if (optionText.has(c)) continue;
       const row = checks.filter(o => o.block === c.block && sameLine(o, c)).sort((a, b) => a.left - b.left);
-      const last = row.at(-1), first = row[0];
-      const onLeft = !rightOf(last, 40) && words.some(r => sameLine(r, first) && r.right <= first.left + 4 && first.left - r.right < 60);
+      const last = row.at(-1), first = row[0], after = order[last.at + 1];
+      const wrapped = after?.text && after.block === last.block ? after : null;
+      const onLeft = !rightOf(last, 40) && !wrapped && words.some(r => sameLine(r, first) && r.right <= first.left + 4 && first.left - r.right < 60);
       for (const o of row) {
-        const run = onLeft ? nearest(words.filter(r => sameLine(r, o) && r.right <= o.left + 4), r => o.left - r.right) : rightOf(o, 40);
+        const run = onLeft ? nearest(words.filter(r => sameLine(r, o) && r.right <= o.left + 4), r => o.left - r.right) : rightOf(o, 40) || (o === last ? wrapped : null);
         const text = own(o);
-        if (run && !text) used.add(run);
-        optionText.set(o, { text: text || run?.text || clean(o.e.title) || (o.e.value === "on" ? "" : o.e.value), run });
-        if (run) taken.add(run);
+        if (run) { taken.add(run); used.add(run); }
+        optionText.set(o, { text: text || run?.text || clean(o.e.title) || (/[a-z]{2}/i.test(o.e.value) && o.e.value !== "on" ? o.e.value : ""), run });
       }
     }
 
@@ -145,12 +190,11 @@
         const set = checks.filter(o => !done.has(o) && o.e.type === e.type && o.e.form === e.form &&
           (e.type === "radio" ? o.e.name === e.name : o === c || (o.e.name && o.e.name === e.name) || o.block === c.block));
         set.forEach(o => done.add(o));
-        const bar = set.map(o => optionText.get(o).run).filter(Boolean);
+        const bar = [...taken], named = e.type === "checkbox" && set.length === 1 && optionText.get(c).text;
         const legend = e.closest("fieldset")?.querySelector("legend");
-        const group = e.closest("[role=radiogroup],[role=group]")?.getAttribute("aria-label");
-        const q = leftOf(c, [c], bar) || above(c, bar);
-        const label = clean(group) || (q && (sameLine(q, c) || !legend) ? q.text : clean(legend?.textContent)) || "";
-        if (q && label === q.text) used.add(q);
+        const group = clean(e.closest("[role=radiogroup],[role=group]")?.getAttribute("aria-label"));
+        const beside = leftOf(c, [c], bar), q = beside || (named ? null : above(c, bar));
+        const label = group || (legend && !beside ? clean(legend.textContent) : whole(q, bar));
         entries.push({ c, kind: e.type === "radio" ? "one" : set.length > 1 ? "any" : "check", label,
           options: set.map(o => optionText.get(o).text), sigs: set.map(o => all.find(a => a === o).sig),
           value: e.type === "radio" ? set.filter(o => o.e.checked).map(o => optionText.get(o).text)[0] || "" :
@@ -158,26 +202,25 @@
           disabled: set.every(o => o.e.matches(":disabled")) });
         continue;
       }
-      const g = partsOf.get(c), mine = own(c);
+      const g = partsOf.get(c), mine = own(c), bar = [...taken];
+      const tip = clean(e.placeholder) || clean(e.title);
       let run = null, hint = null;
       if (!mine) {
-        const bar = [...taken], title = clean(e.title);
         // On a line like "[___] First [___] Last" the labels come after the boxes.
         const line = fields.filter(o => !isCheck(o.e) && o.block === c.block && sameLine(o, c)).sort((a, b) => a.left - b.left);
         const after = g.length === 1 && !leftOf(line[0], [line[0]], bar) && line.every(o => rightOf(o, 30));
         const r = rightOf(g.at(-1), 30);
         if (after) run = r;
         else {
-          run = leftOf(c, g, bar) || (title ? null : above(c, bar) || (g.length > 1 && above(g[0], bar)));
+          run = leftOf(g[0], g, bar) || (tip && g.length === 1 ? null : above(g[0], bar));
           if (r && !leads(r) && !bar.includes(r)) hint = r;
         }
-        if (run) used.add(run);
         if (hint) used.add(hint);
       }
+      const label = mine || whole(run, bar);
       entries.push({ c, kind: e.tagName === "SELECT" ? (e.multiple ? "many" : "choose") : e.type === "password" || e.type === "file" ? e.type : "text",
-        label: mine || run?.text || clean(e.title) || clean(e.placeholder) || hint?.text || "",
-        hint: run && hint ? hint.text : mine || run ? clean(e.placeholder) : "", name: e.name || e.id, sigs: [c.sig],
-        part: g.length > 1 ? [g.indexOf(c) + 1, g.length] : null, max: e.maxLength > 0 ? e.maxLength : null, long: e.tagName === "TEXTAREA",
+        label: label || tip || hint?.text || "", hint: [label && tip !== label ? tip : "", (label || tip) && hint ? hint.text : ""].filter(Boolean).join(", "), name: e.name || e.id, sigs: [c.sig],
+        part: g.length > 1 && !g.every(o => o.e.placeholder || o.e.title) ? [g.indexOf(c) + 1, g.length] : null, max: e.maxLength > 0 ? e.maxLength : null, long: e.tagName === "TEXTAREA",
         options: e.tagName === "SELECT" ? [...e.options].map(o => clean(o.text)) : null,
         value: e.tagName === "SELECT" ? (e.multiple ? [...e.selectedOptions].map(o => clean(o.text)) : clean(e.selectedOptions[0]?.text)) : e.value,
         disabled: e.matches(":disabled"), readonly: !!e.readOnly, required: e.required });
@@ -191,9 +234,16 @@
       const row = r.block.closest("tr");
       return (r.block.matches("td,th") && r.block.colSpan > 1 && (bold || !row?.querySelector(CONTROL))) || (bold && !row?.querySelector(CONTROL));
     });
+    // A heading covers the part of the page it opens: the smallest container that also holds fields.
+    // Inside a table it only covers its own columns.
+    for (const h of heads) {
+      h.scope = h.block;
+      while (h.scope.parentElement && !h.scope.querySelector("input:not([type=hidden]),select,textarea")) h.scope = h.scope.parentElement;
+    }
+    const inTable = r => r.block.closest("table") && r.scope.closest("table") === r.block.closest("table");
     for (const en of entries) {
       const x = (en.c.left + en.c.right) / 2;
-      const h = nearest(heads.filter(r => { const b = r.block.getBoundingClientRect(); return r.bottom <= en.c.top + 6 && b.left <= x && b.right >= x; }), r => en.c.top - r.bottom);
+      const h = nearest(heads.filter(r => { const b = r.block.getBoundingClientRect(); return r.scope.contains(en.c.e) && r.bottom <= en.c.top + 6 && (!inTable(r) || (b.left <= x && b.right >= x)); }), r => en.c.top - r.bottom);
       en.section = h ? h.text : "";
       delete en.c;
     }

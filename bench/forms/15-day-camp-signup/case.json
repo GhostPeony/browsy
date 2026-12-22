@@ -1,0 +1,24 @@
+{
+ "id": "15-day-camp-signup",
+ "split": "select",
+ "patterns": [
+  "label-after-field",
+  "checkbox-text-left",
+  "coded-dropdown",
+  "loose-radio",
+  "text-value-mismatch",
+  "distractor-newsletter"
+ ],
+ "task": "Sign up Ansel Birdwhistell for day camp at the rec center. Ansel is 9 and wears a youth large shirt. He's going to the full-day session the week of July 12. He can swim, and he won't need the after-care. The family lives in town. His dad is Corwin Birdwhistell, 740-555-0168. No allergies. They'll pay at the front desk.",
+ "expect": {
+  "kid": "Ansel Birdwhistell",
+  "age": "9",
+  "shirt": "YL",
+  "sess": "04F",
+  "swim": true,
+  "par": "Corwin Birdwhistell",
+  "parph": "740-555-0168",
+  "res": "in",
+  "pay": "desk"
+ }
+}

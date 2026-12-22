@@ -1,0 +1,48 @@
+<html><head><title>Beneficiary Designation</title>
+<style>
+body{font-family:Tahoma;font-size:11px;margin:10px}td,select,input{font-size:11px}
+.hd td{background:#d9a066;font-weight:bold}
+.t{color:#7b2d00;font-size:13px;font-weight:bold;border-bottom:1px solid #7b2d00;margin:12px 0 4px}
+.m{color:#c00}
+.offs{position:absolute;top:-3000px;left:-3000px}
+</style>
+<script>
+function qs(){var o={},s=location.search.substring(1);if(!s)return o;var a=s.split('&');for(var i=0;i<a.length;i++){var p=a[i].split('=');o[decodeURIComponent(p[0])]=decodeURIComponent((p[1]||'').replace(/\+/g,' '));}return o;}
+var Q=qs();
+function el(n){return document.forms['beneForm'].elements[n];}
+function add(g,k){var i,t=0;for(i=0;i<k;i++)t+=parseInt(el(g+'['+i+'].pct').value,10)||0;el(g+'.total').value=t;}
+function sum(){add('primary',3);add('contingent',2);}
+</script></head><body>
+<form name="beneForm" method="get" action="" onsubmit="return false">
+<div class="t">Participant</div>
+<table cellpadding="2"><tr><td>Name<td><input type="text" name="part.name" value="Ximena R. Castellanos" size="28"><td>Account<td><input type="text" name="part.acct" value="0093-55217" size="12">
+<tr><td>Street<td><input type="text" name="part.street" value="210 Orchard Court" size="28"><td>E-mail<td><input type="text" name="part.email" value="xcastellanos@example.com" size="26">
+<tr><td>City<td><input type="text" name="part.city" value="Weller" size="18"> <input type="text" name="part.state" value="OK" size="2" maxlength="2" title="State"> <input type="text" name="part.zip" value="73051" size="5" maxlength="5" title="ZIP"><td>Marital status<td><select name="part.marital" onchange="document.forms['beneForm'].submit()"><option value="S" selected>Single<option value="M">Married<option value="D">Divorced<option value="W">Widowed</select></table>
+<p class="offs">Middle name on file <input type="text" name="part.alias" tabindex="-1"> Leave empty</p>
+<script>
+if(Q['part.marital']=='M'){
+document.write('<div class="t">Spouse</div><table cellpadding="2"><tr><td>Spouse\'s first and last name<td><input type="text" name="spouse.name" size="26"><td>Date of marriage<td><input type="text" name="spouse.dom" size="10" maxlength="10"><tr><td colspan="4">Does your spouse consent to this designation? <input type="radio" name="spouse.consent" value="Y">Yes <input type="radio" name="spouse.consent" value="N">No<\/table>');
+}
+</script>
+<p class="m">All dates MM/DD/YYYY. Percentages are whole numbers and each group must total 100. Changing marital status reloads this page.</p>
+<div class="t">Primary beneficiaries</div>
+<table cellpadding="2" cellspacing="1"><tr class="hd"><td>&nbsp;<td>First and last name<td>Relationship to you<td>Birth date<td>Soc. Sec. No.<td>Share
+<tr><td>1.</td><td><input type="text" name="primary[0].name" size="22"></td><td><select name="primary[0].rel"><option value="">-- Select --<option value="SPO">Spouse<option value="CHI">Child<option value="PAR">Parent<option value="SIB">Sibling<option value="TRU">Trust<option value="EST">Estate<option value="OTH">Other</select></td><td><input type="text" name="primary[0].dob" size="10" maxlength="10"></td><td nowrap><input type="text" name="primary[0].ssn1" size="3" maxlength="3" title="SSN part 1"><input type="text" name="primary[0].ssn2" size="2" maxlength="2" title="SSN part 2"><input type="text" name="primary[0].ssn3" size="4" maxlength="4" title="SSN part 3"></td><td><input type="text" name="primary[0].pct" size="3" maxlength="3" onchange="sum()">%</td></tr>
+<tr><td>2.</td><td><input type="text" name="primary[1].name" size="22"></td><td><select name="primary[1].rel"><option value="">-- Select --<option value="SPO">Spouse<option value="CHI">Child<option value="PAR">Parent<option value="SIB">Sibling<option value="TRU">Trust<option value="EST">Estate<option value="OTH">Other</select></td><td><input type="text" name="primary[1].dob" size="10" maxlength="10"></td><td nowrap><input type="text" name="primary[1].ssn1" size="3" maxlength="3" title="SSN part 1"><input type="text" name="primary[1].ssn2" size="2" maxlength="2" title="SSN part 2"><input type="text" name="primary[1].ssn3" size="4" maxlength="4" title="SSN part 3"></td><td><input type="text" name="primary[1].pct" size="3" maxlength="3" onchange="sum()">%</td></tr>
+<tr><td>3.</td><td><input type="text" name="primary[2].name" size="22"></td><td><select name="primary[2].rel"><option value="">-- Select --<option value="SPO">Spouse<option value="CHI">Child<option value="PAR">Parent<option value="SIB">Sibling<option value="TRU">Trust<option value="EST">Estate<option value="OTH">Other</select></td><td><input type="text" name="primary[2].dob" size="10" maxlength="10"></td><td nowrap><input type="text" name="primary[2].ssn1" size="3" maxlength="3" title="SSN part 1"><input type="text" name="primary[2].ssn2" size="2" maxlength="2" title="SSN part 2"><input type="text" name="primary[2].ssn3" size="4" maxlength="4" title="SSN part 3"></td><td><input type="text" name="primary[2].pct" size="3" maxlength="3" onchange="sum()">%</td></tr>
+<tr><td colspan="5" align="right">Total<td><input type="text" name="primary.total" value="0" size="3" readonly>%</table>
+<div class="t">Contingent beneficiaries</div>
+<table cellpadding="2" cellspacing="1"><tr class="hd"><td>&nbsp;<td>First and last name<td>Relationship to you<td>Birth date<td>&nbsp;<td>Share
+<tr><td>1.</td><td><input type="text" name="contingent[0].name" size="22"></td><td><select name="contingent[0].rel"><option value="">-- Select --<option value="SPO">Spouse<option value="CHI">Child<option value="PAR">Parent<option value="SIB">Sibling<option value="TRU">Trust<option value="EST">Estate<option value="OTH">Other</select></td><td><input type="text" name="contingent[0].dob" size="10" maxlength="10"></td><td>&nbsp;</td><td><input type="text" name="contingent[0].pct" size="3" maxlength="3" onchange="sum()">%</td></tr>
+<tr><td>2.</td><td><input type="text" name="contingent[1].name" size="22"></td><td><select name="contingent[1].rel"><option value="">-- Select --<option value="SPO">Spouse<option value="CHI">Child<option value="PAR">Parent<option value="SIB">Sibling<option value="TRU">Trust<option value="EST">Estate<option value="OTH">Other</select></td><td><input type="text" name="contingent[1].dob" size="10" maxlength="10"></td><td>&nbsp;</td><td><input type="text" name="contingent[1].pct" size="3" maxlength="3" onchange="sum()">%</td></tr>
+<tr><td colspan="5" align="right">Total<td><input type="text" name="contingent.total" value="0" size="3" readonly>%</table>
+<div class="t">Options</div>
+<p>If a beneficiary dies before me, pay that share to his or her descendants (per stirpes) <input type="checkbox" name="perStirpes" value="true"></p>
+<p>Is any beneficiary a trust? <select name="trustDoc"><option value="">--<option value="Y">Yes<option value="N">No</select> &nbsp; If yes, date of trust <input type="text" name="trustDate" size="10"></p>
+<p><input type="checkbox" name="ack" value="true"> I have read and accept the plan acknowledgement. &nbsp; Type your full name as signature <input type="text" name="sig" size="26"></p>
+<input type="submit" value="Save Designation"> <input type="button" value="Print">
+</form>
+<script>
+if(Q['part.marital']){el('part.marital').value=Q['part.marital'];}
+</script>
+</body></html>

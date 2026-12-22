@@ -1,0 +1,25 @@
+{
+ "id": "08-library-card",
+ "split": "study",
+ "patterns": [
+  "label-after-field",
+  "prefilled-keep",
+  "prefilled-correct",
+  "loose-radio",
+  "text-value-mismatch",
+  "distractor-search",
+  "distractor-newsletter"
+ ],
+ "task": "Desmond Orrell would like a library card. Desmond is 71 and lives at 9 Quarry Road in Wexcombe, Vermont 05079. Phone 802-555-0109, email dorrell@example.com. The home branch should be the Depot Road reading room, and the PIN should be 0386. Desmond doesn't want the library's newsletter.",
+ "expect": {
+  "LNAME": "Orrell",
+  "FNAME": "Desmond",
+  "STREET": "9 Quarry Road",
+  "PHONE": "802-555-0109",
+  "EMAIL": "dorrell@example.com",
+  "CTYPE": "S",
+  "BRANCH": "DRR",
+  "PIN": "0386",
+  "NEWS": false
+ }
+}

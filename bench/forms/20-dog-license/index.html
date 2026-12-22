@@ -1,0 +1,50 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN">
+<html><head><title>Burnside County WI - Treasurer - Dog License</title>
+<style type="text/css">
+*{font-family:Calibri,Arial,sans-serif}
+body{margin:0;background:#6b705c}
+#pg{width:960px;margin:0 auto;background:#fff}
+#hd{background:#3f4238;color:#ffe8d6;padding:14px 20px;font-size:26px}
+#lt{float:left;width:180px;background:#ddbea9;padding:12px;font-size:13px;min-height:620px}
+#rt{float:left;width:720px;padding:6px 16px;font-size:14px}
+dl{margin:0;overflow:hidden}
+dt{float:left;clear:left;width:150px;padding:5px 0;font-weight:bold}
+dd{margin:0 0 0 155px;padding:3px 0}
+h3{border-bottom:2px solid #cb997e;color:#6b705c;margin:10px 0 4px}
+.n{color:#a00;font-size:12px}
+</style>
+<script type="text/javascript">
+function F(){return document.getElementById('dl');}
+function nx(o,e,n){var k=(e||window.event).keyCode;if(k==9||k==16)return;if(o.value.length==o.maxLength)F().elements[n].focus();}
+function tog(c,n){var x=F().elements[n];x.disabled=!c.checked;if(!c.checked)x.value='';}
+function fee(){var f=F(),a=f.alt[0].checked?8:(f.alt[1].checked?20:0),t=f.term[1].checked?3:1;if(f.sr65.checked)a=a/2;f.feeDue.value=(a*t).toFixed(2);}
+</script></head><body><div id="pg">
+<div id="hd">Burnside County <small style="font-size:14px">Office of the Treasurer</small></div>
+<div id="lt"><form action="" onsubmit="return false"><input type="text" name="siteq" size="14" title="Search county site" /><input type="submit" value="&raquo;" /></form><br />
+<a href="#">Property Tax</a><br /><a href="#">Dog Licenses</a><br /><a href="#">Plat Books</a><br /><a href="#">Lost &amp; Found Pets</a><br /><br /><b>Fees per year</b><br />Spayed/neutered $8<br />Not altered $20<br />Owners 65+ pay half</div>
+<div id="rt"><h2>Dog License Application</h2>
+<form id="dl" method="post" action="" onsubmit="return false">
+<h3>Dog</h3><dl>
+<dt>Name</dt><dd><input type="text" name="dogNm" size="18" /></dd>
+<dt>Breed</dt><dd><select name="breed"><option value="">- choose -</option><option value="0102">0102 - Australian Shepherd</option><option value="0110">0110 - Basset Hound</option><option value="0115">0115 - Beagle</option><option value="0127">0127 - Border Collie</option><option value="0131">0131 - Boxer</option><option value="0144">0144 - Chihuahua</option><option value="0158">0158 - Dachshund</option><option value="0203">0203 - German Shepherd</option><option value="0206">0206 - German Shorthaired Pointer</option><option value="0211">0211 - Golden Retriever</option><option value="0260">0260 - Labrador Retriever</option><option value="0301">0301 - Pit Bull Terrier</option><option value="0305">0305 - Poodle</option><option value="0340">0340 - Shih Tzu</option><option value="0398">0398 - Mixed Breed, Small</option><option value="0399">0399 - Mixed Breed, Large</option><option value="0999">0999 - Other</option></select></dd>
+<dt>Sex</dt><dd><input type="radio" name="sexd" value="M" />Male <input type="radio" name="sexd" value="F" />Female &nbsp;|&nbsp; <input type="radio" name="alt" value="1" onclick="fee()" />Spayed/neutered <input type="radio" name="alt" value="0" onclick="fee()" />Not altered</dd>
+<dt>Age, weight</dt><dd><input type="text" name="dogAge" size="3" title="Age in years" /> <input type="text" name="wt" size="4" title="Weight in pounds" /></dd>
+<dt>Color</dt><dd><select name="c1"><option value="">Main</option><option value="1">Black</option><option value="2">Blue</option><option value="3">Brindle</option><option value="4">Brown</option><option value="5">Cream</option><option value="6">Gray</option><option value="7">Red</option><option value="8">Tan</option><option value="9">White</option></select> <select name="c2"><option value="">Second</option><option value="1">Black</option><option value="2">Blue</option><option value="3">Brindle</option><option value="4">Brown</option><option value="5">Cream</option><option value="6">Gray</option><option value="7">Red</option><option value="8">Tan</option><option value="9">White</option></select></dd>
+<dt>Microchip</dt><dd><input type="checkbox" name="hasChip" value="1" onclick="tog(this,'chipNo')" /> Has one &nbsp; <input type="text" name="chipNo" size="18" maxlength="15" title="15-digit chip number" disabled="disabled" /></dd>
+<dt>Prior license</dt><dd><input type="checkbox" name="hasTag" value="1" onclick="tog(this,'tagNo')" /> Licensed here before &nbsp; <input type="text" name="tagNo" size="8" title="Last tag number" disabled="disabled" /></dd></dl>
+<h3>Owner</h3><dl>
+<dt>Name</dt><dd><input type="text" name="owF" size="14" title="First name" /> <input type="text" name="owL" size="20" title="Last name" /></dd>
+<dt>Address</dt><dd><input type="text" name="owAdr" size="36" title="Street address" /></dd>
+<dt>City, state, zip</dt><dd><input type="text" name="owCity" size="18" title="City" /> <input type="text" name="owSt" size="2" value="WI" title="State" /> <input type="text" name="owZip" size="5" maxlength="5" title="Zip" /></dd>
+<dt>Phone</dt><dd>(<input type="text" name="op1" size="3" maxlength="3" title="Area code" onkeyup="nx(this,event,'op2')" />) <input type="text" name="op2" size="3" maxlength="3" title="First three digits" onkeyup="nx(this,event,'op3')" />-<input type="text" name="op3" size="4" maxlength="4" title="Last four digits" /></dd>
+<dt>Email (optional)</dt><dd><input type="text" name="owEm" size="28" /></dd>
+<dt>&nbsp;</dt><dd><input type="checkbox" name="sr65" value="1" onclick="fee()" /> Owner is 65 or older</dd></dl>
+<h3>Rabies vaccination</h3><p class="n">Type dates as MM DD YYYY. The cursor moves by itself.</p><dl>
+<dt>Given on</dt><dd><input type="text" name="rvM" size="2" maxlength="2" title="Month given" onkeyup="nx(this,event,'rvD')" /> <input type="text" name="rvD" size="2" maxlength="2" title="Day given" onkeyup="nx(this,event,'rvY')" /> <input type="text" name="rvY" size="4" maxlength="4" title="Year given" onkeyup="nx(this,event,'rxM')" />
+&nbsp; <b>Expires</b> <input type="text" name="rxM" size="2" maxlength="2" title="Month expires" onkeyup="nx(this,event,'rxD')" /> <input type="text" name="rxD" size="2" maxlength="2" title="Day expires" onkeyup="nx(this,event,'rxY')" /> <input type="text" name="rxY" size="4" maxlength="4" title="Year expires" onkeyup="nx(this,event,'rvCert')" /></dd>
+<dt>Certificate no.</dt><dd><input type="text" name="rvCert" size="12" /></dd>
+<dt>Veterinarian</dt><dd>Dr. <input type="text" name="vet" size="22" title="Veterinarian first and last name" /> <select name="clinic" title="Clinic"><option value="">Clinic</option><option value="BVS">Burnside Veterinary Service</option><option value="LAH">Lakeview Animal Hospital</option><option value="LPC">Lakeside Pet Clinic</option><option value="OTH">Other / out of county</option></select></dd></dl>
+<h3>License</h3><dl>
+<dt>Term</dt><dd><input type="radio" name="term" value="1" checked="checked" onclick="fee()" />1 year <input type="radio" name="term" value="3" onclick="fee()" />3 years &nbsp;&nbsp; <b>Fee due $</b> <input type="text" name="feeDue" size="6" value="0.00" readonly="readonly" /></dd></dl>
+<p><input type="submit" value="Apply" /></p>
+</form></div><div style="clear:both"></div></div></body></html>

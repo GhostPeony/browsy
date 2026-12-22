@@ -1,0 +1,37 @@
+{
+ "id": "01-license-renewal",
+ "split": "select",
+ "patterns": [
+  "frameset",
+  "prefilled-correct",
+  "prefilled-keep",
+  "label-left-cell",
+  "coded-dropdown",
+  "split-date",
+  "split-phone",
+  "repeated-section-labels",
+  "loose-radio",
+  "yesno-mixed",
+  "checkbox-text-left",
+  "office-use",
+  "distractor-search"
+ ],
+ "task": "Renew the city business license for Tamarack Bicycle Works, license BL-004417. The renewal comes up with last year's information, and most of it is still good. What has changed:\n\n- The business name is misspelled; it should read Tamarack Bicycle Works\n- The shop moved on May 2, 2006 to 1810 Tannehill Street, zip 97899 (still in Pruett)\n- It used to be only a store, and now it sells bikes and repairs them too\n- 5 full-time employees now; part-time is the same as before\n- The new shop is 2,400 square feet\n- A new outdoor sign went up\n\nLast year's gross receipts were $412,650. Renew for two years. Rosamund Teague, whose title is Owner, is certifying the renewal and agrees to the statement.",
+ "expect": {
+  "BNAME": "Tamarack Bicycle Works",
+  "BADDR": "1810 Tannehill Street",
+  "BZIP": "97899",
+  "MVMM": "05",
+  "MVDD": "02",
+  "MVYY": "2006",
+  "CLASS": "34",
+  "EMPFT": "5",
+  "SQFT": "2400",
+  "SIGN": "Y",
+  "GROSS": "412650",
+  "TERM": "2",
+  "CNAME": "Rosamund Teague",
+  "CTITLE": "Owner",
+  "CAGREE": true
+ }
+}
