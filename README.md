@@ -73,7 +73,7 @@ This is the setup we tested, with NOCA v0.0.1 and its desktop running in a Multi
 
 4. From a copy of this repo, add the skill that tells NOCA when to use it: `noca sandbox skill upload YOUR_SANDBOX ./noca/fill-web-forms`
 
-In our tests, NOCA v0.0.1 often stopped by mistake when it copied text. [Issue #120](https://github.com/NVIDIA/NOCA/issues/120) has the cause and a suggested fix.
+In our tests, NOCA v0.0.1 often stopped early when its browser turned down a command, even though nothing had gone wrong on the page. [Issue #120](https://github.com/NVIDIA/NOCA/issues/120) has the cause and a suggested fix.
 
 ## What to know first
 
