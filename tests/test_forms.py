@@ -221,3 +221,23 @@ def test_a_form_emptied_by_a_reload_is_pointed_out(page):
     assert "Fill these again: 2" in again.fill({"1": "Ana"})
     assert "WARNING" not in again.fill({"2": "ana@example.com"})
     assert "ana@" not in forms._file.read_text()
+
+
+@pytest.mark.parametrize("written, held", [("08/14/1991", "1991-08-14"), ("1991-08-14", "1991-08-14"), ("August 14, 1991", "1991-08-14"),
+                                           ("14/08/1991", "1991-08-14"), ("8-4-1991", "1991-08-04")])
+def test_a_calendar_box_takes_a_date_as_people_write_it(page, written, held):
+    forms, run = page("names.html")
+    assert "Birth date (YYYY-MM-DD)" in forms.read()
+    if run("navigator.language") != "en-US" and written == "8-4-1991":
+        pytest.skip("reads this date in another order")
+    report = forms.fill({"Birth date": written})
+    assert report.startswith("1 of 1 set") and f'Birth date = "{held}"' in report
+    assert values(run, "born") == [held]
+
+
+@pytest.mark.parametrize("written", ["02/30/1991", "next week", "1991", "August 1991"])
+def test_something_that_is_not_a_date_is_refused(page, written):
+    forms, run = page("names.html")
+    forms.read()
+    assert "not a date, write it as YYYY-MM-DD" in forms.fill({"Birth date": written})
+    assert values(run, "born") == [""]

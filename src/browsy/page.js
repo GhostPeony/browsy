@@ -222,11 +222,11 @@
       const wordless = label.length > 90 && tip.length < 60 && wordy(tip) ? label : "";
       if (wordless) label = tip;
       entries.push({ c, kind: e.tagName === "SELECT" ? (e.multiple ? "many" : "choose") : e.type === "password" || e.type === "file" ? e.type : "text",
-        label: label || tip || hint?.text || "", hint: [wordless ? wordless.slice(0, 80).trim() + "\u2026" : label && tip !== label ? tip : "", (label || tip) && hint ? hint.text : ""].filter(Boolean).join(", "), name: e.name || e.id, sigs: [c.sig],
+        label: label || tip || hint?.text || "", hint: [wordless ? wordless.slice(0, 80).trim() + "\u2026" : label && tip !== label ? tip : "", (label || tip) && hint ? hint.text : "", e.type === "date" ? "YYYY-MM-DD" : ""].filter(Boolean).join(", "), name: e.name || e.id, sigs: [c.sig],
         part: g.length > 1 && !g.every(o => o.e.placeholder || o.e.title) ? [g.indexOf(c) + 1, g.length] : null, max: e.maxLength > 0 ? e.maxLength : null, long: e.tagName === "TEXTAREA",
         options: e.tagName === "SELECT" ? [...e.options].map(o => clean(o.text)) : null,
         value: e.tagName === "SELECT" ? (e.multiple ? [...e.selectedOptions].map(o => clean(o.text)) : clean(e.selectedOptions[0]?.text)) : e.value,
-        disabled: e.matches(":disabled"), readonly: !!e.readOnly, required: e.required });
+        date: e.type === "date", disabled: e.matches(":disabled"), readonly: !!e.readOnly, required: e.required });
     }
 
     // Headings are text that isn't a label, in a block with no fields of its own.
@@ -258,6 +258,24 @@
     const { list, blocked } = docs();
     const parts = list.map(readDoc).filter(p => p.entries);
     return { url: location.href, title: document.title, blocked, entries: parts.flatMap(p => p.entries), buttons: parts.flatMap(p => p.buttons) };
+  }
+
+  // A calendar box only takes 1991-08-14, whatever it shows. Accept a date as people write it.
+  // 03/04/2027 is read in the browser's own order, the same way the box shows it.
+  function isoDate(text) {
+    const s = clean(text), two = n => String(n).padStart(2, "0");
+    let y, m, d, p = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if (p) [, y, m, d] = p.map(Number);
+    else if ((p = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/))) {
+      const dayFirst = new Intl.DateTimeFormat(navigator.language).formatToParts(new Date(2027, 0, 31)).find(x => /day|month/.test(x.type)).type === "day";
+      [m, d, y] = p.slice(1).map(Number);
+      if (m > 12 || (dayFirst && d <= 12)) [m, d] = [d, m];
+    } else if (/[a-z]{3}/i.test(s) && /\b\d{4}\b/.test(s) && /\b\d{1,2}(st|nd|rd|th)?\b/i.test(s)) {
+      const t = new Date(s.replace(/(\d)(st|nd|rd|th)\b/i, "$1"));
+      if (!isNaN(t)) [y, m, d] = [t.getFullYear(), t.getMonth() + 1, t.getDate()];
+    }
+    const t = new Date(y, m - 1, d);
+    return y && t.getMonth() === m - 1 && t.getDate() === d ? `${y}-${two(m)}-${two(d)}` : null;
   }
 
   // One option from what the model wrote: exact first, then looser, never a guess between two.
@@ -334,6 +352,10 @@
           status[it.n] = right() ? "ok" : "didn't stick";
         } else {
           let want = String(it.want);
+          if (e.type === "date" && want) {
+            want = isoDate(want);
+            if (!want) { status[it.n] = "not a date, write it as YYYY-MM-DD"; continue; }
+          }
           const limit = e.maxLength > 0 ? e.maxLength : Infinity;
           // "T." in a one-letter box, or a dashed phone number in a box sized for its digits.
           if (want.length > limit) want = /^[\d\s()./-]{8,}$/.test(want) ? want.replace(/\D/g, "") : want.replace(/[.\s]+$/, "");

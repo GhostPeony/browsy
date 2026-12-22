@@ -15,4 +15,6 @@ A page may change capitals or punctuation, such as "DUNLEVY & SONS" for "Dunlevy
 
 After filling, never open the address again or reload the page: that empties the form. If you are asked to check it, use mcp_browsy_read_form.
 
+Put each detail in the box made for it. If there is a separate box for a middle initial, an apartment number or a phone extension, use it and keep that detail out of the other box.
+
 Leave fields alone when the request gives no value for them. Never submit unless the request says to. Finish with one or two sentences.

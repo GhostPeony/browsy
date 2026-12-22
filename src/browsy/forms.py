@@ -242,7 +242,7 @@ class Forms:
         restyled = []
         for number, item in wanted.items():
             entry = self._entries.get(number)
-            if number not in notes and entry and entry["kind"] == "text" and entry["value"].casefold() != str(item["want"]).casefold():
+            if number not in notes and entry and entry["kind"] == "text" and entry["value"].casefold() != str(item["want"]).casefold() and not entry.get("date"):
                 restyled.append(f'{number} "{entry["value"]}"')
         if restyled:
             lines.append("Correct, in the page's own format: " + ", ".join(restyled))
