@@ -1,8 +1,11 @@
 """Turn a page's forms into a short numbered list, and fill them by number."""
 
+import hashlib
 import json
+import os
 import re
 from importlib.resources import files
+from pathlib import Path
 
 from .browser import PageGone, open_tab
 
@@ -72,21 +75,40 @@ def _line(entry: dict) -> str:
 
 
 class Forms:
-    """The forms in one open tab. Field numbers stay the same between calls."""
+    """The forms in one open tab. Field numbers stay the same between calls.
+
+    An agent may start a new copy of browsy for every call, so the numbers are kept in a small file.
+    It holds which field has which number, never what is in the fields.
+    """
 
     def __init__(self, endpoint: str = "http://127.0.0.1:9222"):
         self.endpoint = endpoint
-        self._numbers: dict[str, int] = {}
         self._entries: dict[int, dict] = {}
-        self._tab: str | None = None
-        self._address = ""
+        folder = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "browsy"
+        self._file = folder / f"{hashlib.sha256(endpoint.encode()).hexdigest()[:16]}.json"
+        self._load()
+
+    def _load(self) -> None:
+        try:
+            saved = json.loads(self._file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            saved = {}
+        self._tab, self._address, self._numbers = saved.get("tab"), saved.get("address", ""), saved.get("numbers", {})
+
+    def _save(self) -> None:
+        self._file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        part = self._file.with_suffix(f".{os.getpid()}")
+        part.write_text(json.dumps({"tab": self._tab, "address": self._address, "numbers": self._numbers}), encoding="utf-8")
+        part.replace(self._file)
 
     def _scan(self, tab, fresh: bool = False) -> dict:
         tab.wait_loaded()
         page = tab.run(f"{PAGE}.read()")
         # Numbers survive a reload, but a different page starts again at 1.
         address = re.split(r"[?#]", page["url"])[0]
-        if fresh and (tab.target["id"], address) != (self._tab, self._address):
+        if (tab.target["id"], address) != (self._tab, self._address):
+            if not fresh:
+                raise LookupError("The browser is on a different page now. Read the form again.")
             self._numbers, self._tab, self._address = {}, tab.target["id"], address
         self._entries = {}
         for entry in page["entries"]:
@@ -101,6 +123,7 @@ class Forms:
             if len(group) > 1:
                 for row, entry in enumerate(group, 1):
                     entry["row"] = row
+        self._save()
         return page
 
     @staticmethod
@@ -114,6 +137,7 @@ class Forms:
         return lines
 
     def read(self) -> str:
+        self._load()
         with open_tab(self.endpoint) as tab:
             page = self._scan(tab, fresh=True)
         if not page["entries"]:
@@ -126,8 +150,11 @@ class Forms:
         return "\n".join(lines)
 
     def fill(self, values: dict) -> str:
-        if not self._entries:
+        self._load()
+        if not self._tab:
             return "Read the form first."
+        with open_tab(self.endpoint, self._tab) as tab:
+            self._scan(tab)
         notes: dict[int, str] = {}
         wanted: dict[int, dict] = {}
         for key, want in values.items():

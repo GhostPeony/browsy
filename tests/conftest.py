@@ -58,8 +58,9 @@ def site():
 
 
 @pytest.fixture
-def page(endpoint, site):
+def page(endpoint, site, tmp_path, monkeypatch):
     """Open a test page in a fresh tab. Returns (forms, run), where run evaluates script in the tab."""
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
     opened = []
 
     def go(name):

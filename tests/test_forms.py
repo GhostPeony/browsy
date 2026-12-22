@@ -1,7 +1,9 @@
 import json
 import re
 
-from browsy.forms import _options
+import pytest
+
+from browsy.forms import Forms, _options
 
 
 def number(listing: str, text: str, nth: int = 0) -> str:
@@ -137,3 +139,26 @@ def test_numbers_restart_on_a_different_page(page):
         if run("location.pathname") == "/grid.html":
             break
     assert forms.read().splitlines()[2].startswith("1 Name")
+
+
+def test_a_new_copy_of_browsy_can_fill_what_another_read(page):
+    """NOCA starts a new process after every approval."""
+    forms, run = page("switch.html")
+    text = forms.read()
+    report = Forms(forms.endpoint).fill({number(text, "Phone"): "5085550127", number(text, "Damage"): "2350"})
+    assert report.startswith("2 of 2 set")
+    assert values(run, "ph") == ["5085550127"]
+    assert "2350" not in forms._file.read_text() and "5085550127" not in forms._file.read_text()
+
+
+def test_filling_a_page_nobody_read_is_refused(page):
+    forms, run = page("switch.html")
+    assert forms.fill({"1": "x"}) == "Read the form first."
+    text = forms.read()
+    run("location.href = 'grid.html'")
+    for _ in range(50):
+        if run("location.pathname") == "/grid.html":
+            break
+    with pytest.raises(LookupError, match="different page"):
+        Forms(forms.endpoint).fill({number(text, "Phone"): "5085550127"})
+    assert values(run, "n1", "n2") == ["", ""]
