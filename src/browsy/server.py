@@ -1,8 +1,12 @@
 """MCP server with browsy's two tools."""
 
+import ast
+import json
 import os
+from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
+from pydantic import ValidationError, WrapValidator
 
 from .forms import Forms
 
@@ -16,9 +20,23 @@ def read_form() -> str:
     return forms.read()
 
 
+def _readable(values, check):
+    """Models sometimes send the values as text, or in a shape of their own. An error here can end the agent's whole task, so read
+    what is clear and turn the rest into nothing, which fill_form answers in words."""
+    for read in (lambda v: v, json.loads, ast.literal_eval):
+        try:
+            found = read(values)
+            return check({str(k): v for k, v in found.items()} if isinstance(found, dict) else found)
+        except (ValidationError, ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+            pass
+    return {}
+
+
 @server.tool()
-def fill_form(values: dict[str, str | int | bool | list[str]]) -> str:
+def fill_form(values: Annotated[dict[str, str | int | bool | list[str]], WrapValidator(_readable)]) -> str:
     """Fill all fields in one call. Keys are field numbers from read_form, or a field's exact name. Use the choice's text for pick one, a list for pick any, true/false for yes/no. Include [disabled] fields if another answer turns them on. The answer lists what each field now holds, read back from the page, and anything not set or newly available: check it, and do not read the form again. Does not submit."""
+    if not values:
+        return 'Nothing was filled: the values could not be read. Send one object of field number and value, like {"2": "Ada", "5": true}.'
     return forms.fill(values)
 
 

@@ -15,3 +15,20 @@ def test_two_tools_with_short_descriptions_reach_the_page(page, monkeypatch):
     line = next(x for x in call("read_form", {}).splitlines() if "License No." in x)
     assert call("fill_form", {"values": {line.split()[0]: "C-10442"}}) .startswith("1 of 1 set and checked on the page.")
     assert run("document.f1.t13.value") == "C-10442"
+
+
+def test_values_in_the_wrong_shape_never_raise(page, monkeypatch):
+    forms, run = page("permit.html")
+    monkeypatch.setattr(server, "forms", forms)
+
+    def call(values):
+        return asyncio.run(server.server.call_tool("fill_form", {"values": values})).content[0].text
+    number = next(x for x in forms.read().splitlines() if "License No." in x).split()[0]
+    for text, value in ((f'{{{number}: "C-1"}}', "C-1"), (f'{{"{number}": "C-2"}}', "C-2")):
+        assert call(text).startswith("1 of 1 set and checked on the page.")
+        assert run("document.f1.t13.value") == value
+    for values in ([{"field": 2, "value": "x"}], {number: {"value": "x"}}, {number: None}, "the name is Ada", "", 7, {}):
+        assert call(values).startswith("Nothing was filled")
+    assert run("document.f1.t13.value") == "C-2"
+    schema = asyncio.run(server.server.list_tools())[1].model_dump_json()
+    assert "additionalProperties" in schema and "object" in schema
