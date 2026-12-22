@@ -217,9 +217,12 @@
         }
         if (hint) used.add(hint);
       }
-      const label = mine || whole(run, bar);
+      let label = mine || whole(run, bar);
+      // A paragraph is a poor name for a box that also has a short one inside it.
+      const wordless = label.length > 90 && tip.length < 60 && wordy(tip) ? label : "";
+      if (wordless) label = tip;
       entries.push({ c, kind: e.tagName === "SELECT" ? (e.multiple ? "many" : "choose") : e.type === "password" || e.type === "file" ? e.type : "text",
-        label: label || tip || hint?.text || "", hint: [label && tip !== label ? tip : "", (label || tip) && hint ? hint.text : ""].filter(Boolean).join(", "), name: e.name || e.id, sigs: [c.sig],
+        label: label || tip || hint?.text || "", hint: [wordless ? wordless.slice(0, 80).trim() + "\u2026" : label && tip !== label ? tip : "", (label || tip) && hint ? hint.text : ""].filter(Boolean).join(", "), name: e.name || e.id, sigs: [c.sig],
         part: g.length > 1 && !g.every(o => o.e.placeholder || o.e.title) ? [g.indexOf(c) + 1, g.length] : null, max: e.maxLength > 0 ? e.maxLength : null, long: e.tagName === "TEXTAREA",
         options: e.tagName === "SELECT" ? [...e.options].map(o => clean(o.text)) : null,
         value: e.tagName === "SELECT" ? (e.multiple ? [...e.selectedOptions].map(o => clean(o.text)) : clean(e.selectedOptions[0]?.text)) : e.value,

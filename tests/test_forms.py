@@ -32,7 +32,10 @@ def test_old_table_form_fills_in_one_call(page):
     text = forms.read()
     report = forms.fill({number(text, "Last Name", 1): "Cole", number(text, "Phone part 2"): "010", number(text, "State"): "nevada",
                          number(text, "Work Type"): ["Plumbing", "Roof"], number(text, "Owner Occupied"): "Yes", number(text, "Describe"): "New roof"})
-    assert report == "6 of 6 set and checked on the page.\nNo other field that was on the page changed."
+    assert report.startswith("6 of 6 set and checked on the page.\n") and report.endswith("\nNo other field that was on the page changed.")
+    # Which box got what, under the page's own headings.
+    assert report.index("# SECTION A") < report.index("Phone part 2 of 3 = \"010\"") < report.index("# SECTION B") < report.index("Last Name = \"Cole\"")
+    assert 'State = "Nevada"' in report and 'Work Type = "Plumbing, Roof"' in report and "California" not in report
     assert values(run, "t01", "t11", "p2", "s1", "c1", "c2", "c3", "x1") == ["", "Cole", "010", "NV", False, True, True, "New roof"]
     assert run("document.f1.r1.value") == "Y"
 
@@ -45,7 +48,7 @@ def test_choice_that_reloads_the_page_is_survived(page):
     assert report.startswith("3 of 3 set and checked on the page.")
     assert "Now available:" in report and "Township" in report
     assert values(run, "acct", "county", "notes") == ["Rivera", "02", "gate code"]
-    assert forms.fill({number(report, "Township"): "Belvidere"}) == "1 of 1 set and checked on the page.\nNo other field that was on the page changed."
+    assert forms.fill({number(report, "Township"): "Belvidere"}) .startswith("1 of 1 set and checked on the page.")
     assert values(run, "acct", "town") == ["Rivera", "8"]
 
 
@@ -77,7 +80,8 @@ def test_fields_that_should_not_be_touched(page):
 def test_a_password_is_never_shown_back(page):
     forms, run = page("grid.html")
     report = forms.fill({number(forms.read(), "Pass phrase"): "hunter22"})
-    assert report == "1 of 1 set and checked on the page.\nNo other field that was on the page changed." and "hunter22" not in forms.read()
+    assert report.startswith("1 of 1 set and checked on the page.") and ": set, not shown" in report
+    assert "hunter22" not in report and "hunter22" not in forms.read()
     assert values(run, "pw") == ["hunter22"]
 
 
@@ -98,7 +102,7 @@ def test_messy_layouts(page):
 def test_page_reformatting_is_reported_not_fought(page):
     forms, run = page("grid.html")
     report = forms.fill({number(forms.read(), "Last name"): "Rivera"})
-    assert report.startswith("1 of 1 set and checked on the page.") and "RIVERA" not in report
+    assert report.startswith("1 of 1 set and checked on the page.") and 'Last name = "RIVERA"' in report and "in the page's own format" not in report
 
 
 def test_fill_says_whether_other_fields_changed(page):
@@ -139,7 +143,7 @@ def test_a_box_that_another_answer_turns_on_is_filled_in_the_same_call(page):
     assert "Company [disabled]" in text
     report = forms.fill({number(text, "Company"): "Acme", number(text, "Ship elsewhere"): True, number(text, "Damage"): "2350", number(text, "M.I."): "T.", number(text, "Phone"): "508-555-0127"})
     assert report.startswith("5 of 5 set") and 'Correct, in the page\'s own format: ' in report and '"2,350.00"' in report
-    assert "Now available:" in report and "Attention" in report and "Company" not in report
+    assert "Now available:" in report and "Attention" in report and "Company" not in report.split("Now available:")[1]
     assert values(run, "ship", "co", "dmg", "mi", "ph") == [True, "Acme", "2,350.00", "T", "5085550127"]
 
 
@@ -174,3 +178,46 @@ def test_filling_a_page_nobody_read_is_refused(page):
     with pytest.raises(LookupError, match="different page"):
         Forms(forms.endpoint).fill({number(text, "Phone"): "5085550127"})
     assert values(run, "n1", "n2") == ["", ""]
+
+
+def test_a_short_name_inside_the_box_beats_a_paragraph(page):
+    text = page("names.html")[0].read()
+    assert "1 Enter your name (optional) (Use this form" in text and "2 Enter your email (optional) (Use this form" in text
+    assert "should know about today" not in text
+
+
+def test_fields_can_be_filled_by_name_but_never_by_a_guess(page):
+    forms, run = page("names.html")
+    text = forms.read()
+    report = forms.fill({"Name": "Ana Cole", "email": "ana@example.com", "Renting?": "Yes"})
+    assert report.startswith("3 of 3 set") and '1 Enter your name (optional) = "Ana Cole"' in report and 'Renting? = "Yes"' in report
+    assert values(run, "who", "mail", "receipt") == ["Ana Cole", "ana@example.com", ""]
+    # Two boxes have this name, one only shares a word, and one is not there. All three are refused with something to go on.
+    report = forms.fill({"Phone": "5085550127", "Receipt": "x", "Fax": "1"})
+    owner, tenant = number(text, "Phone"), number(text, "Phone", 1)
+    assert report.startswith("0 of 3 set")
+    assert f"more than one field has this name. Use a number: {owner} Phone (Owner); {tenant} Phone (Tenant)" in report
+    assert "no field has exactly this name. Use a number: 3 Email address for the receipt" in report
+    assert "no field has this name, use a number from read_form" in report
+    assert values(run, "receipt", "p1", "p2") == ["", "", ""]
+
+
+def test_a_number_and_a_name_for_the_same_field_do_not_fight(page):
+    forms, run = page("names.html")
+    forms.read()
+    assert "field 1 was already given a value" in forms.fill({"1": "Ana", "Name": "Bo"})
+    assert values(run, "who") == ["Ana"]
+
+
+def test_a_form_emptied_by_a_reload_is_pointed_out(page):
+    forms, run = page("names.html")
+    forms.read()
+    assert "WARNING" not in forms.fill({"1": "Ana", "2": "ana@example.com", "3": "x"})
+    assert "WARNING" not in forms.read()
+    forms.fill({"3": ""})  # emptied on purpose, so not a surprise later
+    run("document.forms[0].reset()")
+    again = Forms(forms.endpoint)
+    assert "WARNING: 2 of the 2 fields filled earlier are empty again" in again.read() and "Fill these again: 1, 2" in again.read()
+    assert "Fill these again: 2" in again.fill({"1": "Ana"})
+    assert "WARNING" not in again.fill({"2": "ana@example.com"})
+    assert "ana@" not in forms._file.read_text()

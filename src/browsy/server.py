@@ -18,7 +18,7 @@ def read_form() -> str:
 
 @server.tool()
 def fill_form(values: dict[str, str | int | bool | list[str]]) -> str:
-    """Fill all fields in one call. Keys are field numbers from read_form. Use the choice's text for pick one, a list for pick any, true/false for yes/no. Include [disabled] fields if another answer turns them on. Every value is read back from the page, and anything not set or newly available is reported, so there is no need to read the form again. Does not submit."""
+    """Fill all fields in one call. Keys are field numbers from read_form, or a field's exact name. Use the choice's text for pick one, a list for pick any, true/false for yes/no. Include [disabled] fields if another answer turns them on. The answer lists what each field now holds, read back from the page, and anything not set or newly available: check it, and do not read the form again. Does not submit."""
     return forms.fill(values)
 
 

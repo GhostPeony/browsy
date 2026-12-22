@@ -12,6 +12,8 @@ from .browser import PageGone, open_tab
 PAGE = files(__package__).joinpath("page.js").read_text(encoding="utf-8")
 MAX_OPTIONS = 40
 ROUNDS = 12
+# Words that say nothing about which box is meant: "Enter your name (optional)" is the box called "Name".
+FILLER = {"a", "an", "the", "your", "enter", "type", "please", "provide", "here", "optional", "required"}
 ELSEWHERE = {"file": "file upload, use the browser's own tools"}
 
 
@@ -74,11 +76,35 @@ def _line(entry: dict) -> str:
     return f"{entry['n']} " + " ".join(bits)
 
 
+def _words(text: str) -> list[str]:
+    return [word for word in re.findall(r"[^\W_]+", text.casefold()) if word not in FILLER]
+
+
+def _name(entry: dict) -> str:
+    """What to call a field: its label, or the text of a lone checkbox."""
+    return entry["label"] or (entry["options"][0] if entry["kind"] == "check" else "") or entry.get("name") or ""
+
+
+def _short(entry: dict) -> str:
+    """A filled field on one line, as the page shows it now."""
+    name, value = _name(entry).rstrip(" *:"), entry["value"]
+    if len(name) > 70:
+        name = name[:70].rstrip() + "\u2026"
+    if entry.get("part"):
+        name += " part {} of {}".format(*entry["part"])
+    if entry.get("row"):
+        name += f" row {entry['row']}"
+    if entry["kind"] == "password":
+        return f"{entry['n']} {name}: set, not shown"
+    shown = ("yes" if value else "no") if entry["kind"] == "check" else ", ".join(value) if isinstance(value, list) else value
+    return f"{entry['n']} {name} = " + json.dumps(shown if len(shown) <= 80 else shown[:80].rstrip() + "\u2026", ensure_ascii=False)
+
+
 class Forms:
     """The forms in one open tab. Field numbers stay the same between calls.
 
     An agent may start a new copy of browsy for every call, so the numbers are kept in a small file.
-    It holds which field has which number, never what is in the fields.
+    It holds which field has which number and which ones were filled, never what is in the fields.
     """
 
     def __init__(self, endpoint: str = "http://127.0.0.1:9222"):
@@ -94,11 +120,12 @@ class Forms:
         except (OSError, ValueError):
             saved = {}
         self._tab, self._address, self._numbers = saved.get("tab"), saved.get("address", ""), saved.get("numbers", {})
+        self._filled = set(saved.get("filled", []))
 
     def _save(self) -> None:
         self._file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         part = self._file.with_suffix(f".{os.getpid()}")
-        part.write_text(json.dumps({"tab": self._tab, "address": self._address, "numbers": self._numbers}), encoding="utf-8")
+        part.write_text(json.dumps({"tab": self._tab, "address": self._address, "numbers": self._numbers, "filled": sorted(self._filled)}), encoding="utf-8")
         part.replace(self._file)
 
     def _scan(self, tab, fresh: bool = False) -> dict:
@@ -109,7 +136,7 @@ class Forms:
         if (tab.target["id"], address) != (self._tab, self._address):
             if not fresh:
                 raise LookupError("The browser is on a different page now. Read the form again.")
-            self._numbers, self._tab, self._address = {}, tab.target["id"], address
+            self._numbers, self._tab, self._address, self._filled = {}, tab.target["id"], address, set()
         self._entries = {}
         for entry in page["entries"]:
             entry["n"] = self._numbers.setdefault(entry["sigs"][0], len(self._numbers) + 1)
@@ -126,14 +153,35 @@ class Forms:
         self._save()
         return page
 
+    def _wiped(self, but=()) -> list[str]:
+        """A warning when boxes filled earlier are empty again, which is what a reload does to a form."""
+        empty = [n for n in sorted(self._filled) if n in self._entries and n not in but and self._entries[n]["value"] in ("", [])]
+        if not empty:
+            return []
+        return [f"WARNING: {len(empty)} of the {len(self._filled)} fields filled earlier are empty again, so the page was probably reloaded. "
+                "Fill these again: " + ", ".join(map(str, empty))]
+
+    def _find(self, name: str) -> tuple[int, str]:
+        """The one field with this name, or why there isn't one. Never a guess between two."""
+        want = _words(name)
+        named = {n: [_words(text) for text in (_name(entry), entry.get("hint") or "") if text] for n, entry in self._entries.items()}
+        hits = [n for n, texts in named.items() if want and want in texts]
+        if len(hits) == 1:
+            return hits[0], ""
+        near = hits or [n for n, texts in named.items() if any(set(want) & set(words) for words in texts)]
+        if not near:
+            return 0, "no field has this name, use a number from read_form"
+        listed = "; ".join(f"{n} {_name(self._entries[n])[:60]}" + (f" ({self._entries[n]['section'][:40]})" if self._entries[n]["section"] else "") for n in near[:8])
+        return 0, ("more than one field has this name" if hits else "no field has exactly this name") + f". Use a number: {listed}"
+
     @staticmethod
-    def _list(entries) -> list[str]:
+    def _list(entries, line=_line) -> list[str]:
         lines, section = [], ""
         for entry in entries:
             if entry["section"] != section:
                 section = entry["section"]
                 lines.append(f"# {section}" if section else "#")
-            lines.append(_line(entry))
+            lines.append(line(entry))
         return lines
 
     def read(self) -> str:
@@ -142,7 +190,7 @@ class Forms:
             page = self._scan(tab, fresh=True)
         if not page["entries"]:
             return f"{page['title']} ({page['url']})\nNo form fields found."
-        lines = [f"{page['title']} ({page['url']})", *self._list(page["entries"])]
+        lines = [f"{page['title']} ({page['url']})", *self._wiped(), *self._list(page["entries"])]
         if page["buttons"]:
             lines.append("Buttons: " + " | ".join(dict.fromkeys(page["buttons"])))
         if page["blocked"]:
@@ -158,10 +206,15 @@ class Forms:
         notes: dict[int, str] = {}
         wanted: dict[int, dict] = {}
         for key, want in values.items():
+            why = "no field with this number"
             number = int(key) if re.fullmatch(r"\d+", str(key)) else 0
+            if not number:
+                number, why = self._find(str(key))
             entry = self._entries.get(number)
             if not entry:
-                notes[number or key] = "no field with this number"
+                notes[number or key] = why
+            elif number in wanted:
+                notes[key] = f"field {number} was already given a value in this call"
             elif entry["kind"] in ELSEWHERE:
                 notes[number] = ELSEWHERE[entry["kind"]]
             else:
@@ -179,6 +232,12 @@ class Forms:
         for number, note in notes.items():
             label = self._entries.get(number, {}).get("label", "") if isinstance(number, int) else ""
             lines.append(f"NOT SET {number} {label}: {note}")
+        done = [self._entries[n] for n in wanted if n not in notes and n in self._entries]
+        # Which box got what, in the page's words, so that a value in the wrong box can be seen.
+        lines += self._list(sorted(done, key=lambda entry: entry["n"]), _short)
+        self._filled = {n for n in self._filled | {entry["n"] for entry in done} if n not in wanted or (n in self._entries and self._entries[n]["value"] not in ("", [], False))}
+        self._save()
+        lines += self._wiped(wanted)
         # Said as good news: an agent reading "now shows" takes the page's own formatting for a mistake and redoes the form.
         restyled = []
         for number, item in wanted.items():
