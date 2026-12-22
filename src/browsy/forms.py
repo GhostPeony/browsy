@@ -167,6 +167,7 @@ class Forms:
             else:
                 wanted[number] = {"n": number, "kind": entry["kind"], "sigs": entry["sigs"], "options": entry["options"], "want": want}
         before = {number for number, entry in self._entries.items() if not entry["disabled"]}
+        old = {number: entry["value"] for number, entry in self._entries.items()}
         with open_tab(self.endpoint, self._tab) as tab:
             status, page = self._settle(tab, list(wanted.values()))
             said = tab.messages
@@ -186,6 +187,15 @@ class Forms:
                 restyled.append(f'{number} "{entry["value"]}"')
         if restyled:
             lines.append("Correct, in the page's own format: " + ", ".join(restyled))
+        # An agent's own review asks whether anything else was touched, and cannot see that for itself.
+        moved = [entry for number, entry in self._entries.items() if number in old and number not in wanted and entry["value"] != old[number]]
+        gone = [number for number in old if number not in self._entries and number not in wanted]
+        if moved:
+            lines += ["The page also changed these other fields:", *self._list(moved)]
+        if gone:
+            lines.append("No longer on the page: " + ", ".join(map(str, gone)))
+        if not moved and not gone:
+            lines.append("No other field that was on the page changed.")
         lines += [f'The page said: "{text}"' for text in dict.fromkeys(said)]
         new = [entry for number, entry in self._entries.items() if number not in before and number not in wanted and not entry["disabled"]]
         if new:

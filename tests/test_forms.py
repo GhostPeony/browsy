@@ -32,7 +32,7 @@ def test_old_table_form_fills_in_one_call(page):
     text = forms.read()
     report = forms.fill({number(text, "Last Name", 1): "Cole", number(text, "Phone part 2"): "010", number(text, "State"): "nevada",
                          number(text, "Work Type"): ["Plumbing", "Roof"], number(text, "Owner Occupied"): "Yes", number(text, "Describe"): "New roof"})
-    assert report == "6 of 6 set and checked on the page."
+    assert report == "6 of 6 set and checked on the page.\nNo other field that was on the page changed."
     assert values(run, "t01", "t11", "p2", "s1", "c1", "c2", "c3", "x1") == ["", "Cole", "010", "NV", False, True, True, "New roof"]
     assert run("document.f1.r1.value") == "Y"
 
@@ -45,7 +45,7 @@ def test_choice_that_reloads_the_page_is_survived(page):
     assert report.startswith("3 of 3 set and checked on the page.")
     assert "Now available:" in report and "Township" in report
     assert values(run, "acct", "county", "notes") == ["Rivera", "02", "gate code"]
-    assert forms.fill({number(report, "Township"): "Belvidere"}) == "1 of 1 set and checked on the page."
+    assert forms.fill({number(report, "Township"): "Belvidere"}) == "1 of 1 set and checked on the page.\nNo other field that was on the page changed."
     assert values(run, "acct", "town") == ["Rivera", "8"]
 
 
@@ -77,7 +77,7 @@ def test_fields_that_should_not_be_touched(page):
 def test_a_password_is_never_shown_back(page):
     forms, run = page("grid.html")
     report = forms.fill({number(forms.read(), "Pass phrase"): "hunter22"})
-    assert report == "1 of 1 set and checked on the page." and "hunter22" not in forms.read()
+    assert report == "1 of 1 set and checked on the page.\nNo other field that was on the page changed." and "hunter22" not in forms.read()
     assert values(run, "pw") == ["hunter22"]
 
 
@@ -99,6 +99,18 @@ def test_page_reformatting_is_reported_not_fought(page):
     forms, run = page("grid.html")
     report = forms.fill({number(forms.read(), "Last name"): "Rivera"})
     assert report.startswith("1 of 1 set and checked on the page.") and "RIVERA" not in report
+
+
+def test_fill_says_whether_other_fields_changed(page):
+    forms, run = page("permit.html")
+    text = forms.read()
+    state = number(text, "State")
+    assert "No other field that was on the page changed." in forms.fill({state: "nowhere"})
+    # The page changes a field nobody asked for while the form is being filled.
+    run("""(() => { const s = document.getElementsByName('s1')[0], o = [...document.querySelectorAll('input')].find(e => e.type === 'text' && e !== s);
+      s.addEventListener('input', () => { o.value = 'surprise'; }); s.addEventListener('change', () => { o.value = 'surprise'; }); })()""")
+    report = forms.fill({state: "Nevada"})
+    assert "The page also changed these other fields:" in report and "surprise" in report and "No other field" not in report
 
 
 def test_unclear_choice_is_refused(page):
