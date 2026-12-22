@@ -330,10 +330,15 @@
           }
           status[it.n] = right() ? "ok" : "didn't stick";
         } else {
-          const want = String(it.want);
+          let want = String(it.want);
+          const limit = e.maxLength > 0 ? e.maxLength : Infinity;
+          // "T." in a one-letter box, or a dashed phone number in a box sized for its digits.
+          if (want.length > limit) want = /^[\d\s()./-]{8,}$/.test(want) ? want.replace(/\D/g, "") : want.replace(/[.\s]+$/, "");
           if (e.readOnly) { status[it.n] = "read-only"; continue; }
-          if (e.maxLength > 0 && want.length > e.maxLength) { status[it.n] = `too long, max ${e.maxLength}`; continue; }
-          const right = () => e.value === want || (plain(want) && plain(e.value) === plain(want));
+          if (want.length > limit) { status[it.n] = `too long, max ${limit}`; continue; }
+          const amount = s => /^\$?\s*[\d,]*\.?\d+$/.test(s.trim()) ? +s.replace(/[$,\s]/g, "") : NaN;
+          const right = () => e.value === want || (plain(want) && plain(e.value) === plain(want)) ||
+            (!/^0\d/.test(want) && amount(e.value) === amount(want));
           if (!right()) {
             const Key = e.ownerDocument.defaultView.KeyboardEvent;
             e.focus(); setValue(e, want); fire(e, "input");

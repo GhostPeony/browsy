@@ -40,7 +40,7 @@ def _line(entry: dict) -> str:
         if entry.get("row"):
             bits.append(f"row {entry['row']}")
         bits.append("(yes/no)")
-        shown = "yes" if value else ""
+        shown = "yes" if value else "no"
     else:
         bits = [label or "(no label)"]
         if entry.get("hint"):
@@ -79,10 +79,15 @@ class Forms:
         self._numbers: dict[str, int] = {}
         self._entries: dict[int, dict] = {}
         self._tab: str | None = None
+        self._address = ""
 
-    def _scan(self, tab) -> dict:
+    def _scan(self, tab, fresh: bool = False) -> dict:
         tab.wait_loaded()
         page = tab.run(f"{PAGE}.read()")
+        # Numbers survive a reload, but a different page starts again at 1.
+        address = re.split(r"[?#]", page["url"])[0]
+        if fresh and (tab.target["id"], address) != (self._tab, self._address):
+            self._numbers, self._tab, self._address = {}, tab.target["id"], address
         self._entries = {}
         for entry in page["entries"]:
             entry["n"] = self._numbers.setdefault(entry["sigs"][0], len(self._numbers) + 1)
@@ -110,9 +115,7 @@ class Forms:
 
     def read(self) -> str:
         with open_tab(self.endpoint) as tab:
-            if tab.target["id"] != self._tab:
-                self._numbers, self._tab = {}, tab.target["id"]
-            page = self._scan(tab)
+            page = self._scan(tab, fresh=True)
         if not page["entries"]:
             return f"{page['title']} ({page['url']})\nNo form fields found."
         lines = [f"{page['title']} ({page['url']})", *self._list(page["entries"])]
@@ -136,7 +139,7 @@ class Forms:
                 notes[number] = ELSEWHERE[entry["kind"]]
             else:
                 wanted[number] = {"n": number, "kind": entry["kind"], "sigs": entry["sigs"], "options": entry["options"], "want": want}
-        before = set(self._entries)
+        before = {number for number, entry in self._entries.items() if not entry["disabled"]}
         with open_tab(self.endpoint, self._tab) as tab:
             status, page = self._settle(tab, list(wanted.values()))
             said = tab.messages
@@ -144,18 +147,18 @@ class Forms:
             state = status.get(number, status.get(str(number), "not reached"))
             if state != "ok":
                 notes[number] = state
-        lines = [f"{len(values) - len(notes)} of {len(values)} set."]
+        lines = [f"{len(values) - len(notes)} of {len(values)} set and checked on the page."]
         for number, note in notes.items():
             label = self._entries.get(number, {}).get("label", "") if isinstance(number, int) else ""
             lines.append(f"NOT SET {number} {label}: {note}")
         for number, item in wanted.items():
             entry = self._entries.get(number)
             if number not in notes and entry and entry["kind"] == "text" and entry["value"] != str(item["want"]):
-                lines.append(f'{number} now shows "{entry["value"]}" (the page changed the format)')
+                lines.append(f'{number} now shows "{entry["value"]}"')
         lines += [f'The page said: "{text}"' for text in dict.fromkeys(said)]
-        new = [entry for number, entry in self._entries.items() if number not in before]
+        new = [entry for number, entry in self._entries.items() if number not in before and number not in wanted and not entry["disabled"]]
         if new:
-            lines += ["New fields appeared:", *self._list(new)]
+            lines += ["Now available:", *self._list(new)]
         return "\n".join(lines)
 
     def _settle(self, tab, items: list[dict]) -> tuple[dict, dict]:

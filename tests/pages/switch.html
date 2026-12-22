@@ -1,0 +1,5 @@
+<html><head><title>Order</title></head><body><form name=f>
+<p><input type=checkbox name=ship onclick="f.co.disabled=f.at.disabled=!this.checked"> Ship elsewhere</p>
+<p>Company <input name=co disabled></p><p>Attention <input name=at disabled></p>
+<p>Damage $ <input name=dmg onblur="if(this.value)this.value=Number(this.value.replace(/,/g,'')).toLocaleString('en-US',{minimumFractionDigits:2})"></p>
+<p>M.I. <input name=mi maxlength=1></p><p>Phone <input name=ph maxlength=10></p></form></body></html>
