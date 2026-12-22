@@ -25,3 +25,6 @@ Thumbs.db
 *.swp
 *.swo
 *.log
+.venv/
+.pytest_cache/
+bench/results/

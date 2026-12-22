@@ -1,0 +1,8 @@
+<html><head><title>Service request</title></head><body>
+<form name="f" method="get"><table>
+<tr><td>Account name</td><td><input name="acct"></td></tr>
+<tr><td>County</td><td><select name="county" onchange="setTimeout(function(){document.f.submit()},0)"><option value="">Select</option><option value="01">Adams</option><option value="02">Boone</option></select></td></tr>
+<tr id="t" style="display:none"><td>Township</td><td><select name="town"><option value="">Select</option><option value="7">Leroy</option><option value="8">Belvidere</option></select></td></tr>
+<tr><td>Notes</td><td><textarea name="notes"></textarea></td></tr></table></form>
+<script>var q=new URLSearchParams(location.search);if(q.get('county')){document.f.county.value=q.get('county');document.getElementById('t').style.display=''}</script>
+</body></html>

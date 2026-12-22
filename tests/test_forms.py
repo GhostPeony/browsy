@@ -1,0 +1,97 @@
+import json
+import re
+
+from browsy.forms import _options
+
+
+def number(listing: str, text: str, nth: int = 0) -> str:
+    """The number of the nth line containing this text."""
+    return [line.split()[0] for line in listing.splitlines() if text in line and line[0].isdigit()][nth]
+
+
+def values(run, *names):
+    return run("(n=>n.map(k=>{const e=document.querySelector(`[name=${k}]`);return e.type=='checkbox'?e.checked:e.value}))(%s)" % json.dumps(names))
+
+
+def test_old_table_form_reads_labels_sections_and_parts(page):
+    forms, _ = page("permit.html")
+    text = forms.read()
+    assert "# SECTION A - OWNER" in text and "# SECTION B - CONTRACTOR" in text
+    assert text.index("SECTION A") < text.index("Last Name") < text.index("SECTION B")
+    assert "Phone part 1 of 3 max 3" in text
+    assert "Date of Birth (MM/DD/YYYY) part 1 of 3" in text
+    assert "Work Type [pick any: Electrical | Plumbing | Roof]" in text
+    assert "Owner Occupied? [pick one: Yes | No]" in text
+    assert "State [pick one: -- | California | Nevada | Oregon]" in text
+
+
+def test_old_table_form_fills_in_one_call(page):
+    forms, run = page("permit.html")
+    text = forms.read()
+    report = forms.fill({number(text, "Last Name", 1): "Cole", number(text, "Phone part 2"): "010", number(text, "State"): "nevada",
+                         number(text, "Work Type"): ["Plumbing", "Roof"], number(text, "Owner Occupied"): "Yes", number(text, "Describe"): "New roof"})
+    assert report == "6 of 6 set."
+    assert values(run, "t01", "t11", "p2", "s1", "c1", "c2", "c3", "x1") == ["", "Cole", "010", "NV", False, True, True, "New roof"]
+    assert run("document.f1.r1.value") == "Y"
+
+
+def test_choice_that_reloads_the_page_is_survived(page):
+    forms, run = page("postback.html")
+    text = forms.read()
+    assert "Township" not in text
+    report = forms.fill({number(text, "Account"): "Rivera", number(text, "County"): "Boone", number(text, "Notes"): "gate code"})
+    assert report.startswith("3 of 3 set.")
+    assert "New fields appeared:" in report and "Township" in report
+    assert values(run, "acct", "county", "notes") == ["Rivera", "02", "gate code"]
+    assert forms.fill({number(report, "Township"): "Belvidere"}) == "1 of 1 set."
+    assert values(run, "acct", "town") == ["Rivera", "8"]
+
+
+def test_grid_rows_left_labels_and_labels_after(page):
+    forms, run = page("grid.html")
+    text = forms.read()
+    assert re.search(r"Name row 1$", text, re.M) and re.search(r"Name row 2$", text, re.M)
+    assert "Relation row 2 [pick one: -- | Child | Parent]" in text
+    assert "[pick any: Roof | Siding]" in text
+    assert "Student? row 2 (yes/no)" in text and "Roof (Employer" not in text
+    assert "Home city" in text.splitlines()[[i for i, l in enumerate(text.splitlines()) if "Work city" in l][0] - 1]
+    assert "Employer name" in text and "Employer city" in text
+    forms.fill({number(text, "Employer city"): "Rockford", number(text, "Roof | Siding"): ["Siding"]})
+    assert values(run, "after1", "after2", "roof", "siding") == ["", "Rockford", False, True]
+
+
+def test_fields_that_should_not_be_touched(page):
+    forms, run = page("grid.html")
+    text = forms.read()
+    assert "trap" not in text
+    report = forms.fill({number(text, "Reference"): "x", number(text, "password"): "secret", number(text, "Code"): "toolong", "99": "x"})
+    assert report.startswith("0 of 4 set.")
+    for reason in ("read-only", "own tools", "too long, max 3", "no field with this number"):
+        assert reason in report
+    assert values(run, "ro", "pw", "short") == ["keep", "", ""]
+
+
+def test_page_reformatting_is_reported_not_fought(page):
+    forms, run = page("grid.html")
+    report = forms.fill({number(forms.read(), "Last name"): "Rivera"})
+    assert report.startswith("1 of 1 set.") and 'now shows "RIVERA"' in report
+
+
+def test_unclear_choice_is_refused(page):
+    forms, run = page("permit.html")
+    text = forms.read()
+    assert "no such option" in forms.fill({number(text, "State"): "Texas"})
+    assert values(run, "s1") == [""]
+
+
+def test_frames_are_read_and_survive_a_reload(page):
+    forms, run = page("frames.html")
+    text = forms.read()
+    report = forms.fill({number(text, "Name"): "Ana", number(text, "Account"): "Rivera", number(text, "County"): "Adams"})
+    assert report.startswith("3 of 3 set.") and "Township" in report
+    assert run("[frames[0].document.querySelector('[name=n1]').value, frames[1].document.f.acct.value, frames[1].document.f.county.value]") == ["Ana", "Rivera", "01"]
+
+
+def test_number_runs_are_shortened():
+    assert _options(["Year", *map(str, range(1990, 2013))]) == "Year | 1990..2012"
+    assert _options(["01", "02", "x"]) == "01 | 02 | x"
