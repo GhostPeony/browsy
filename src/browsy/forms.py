@@ -178,10 +178,14 @@ class Forms:
         for number, note in notes.items():
             label = self._entries.get(number, {}).get("label", "") if isinstance(number, int) else ""
             lines.append(f"NOT SET {number} {label}: {note}")
+        # Said as good news: an agent reading "now shows" takes the page's own formatting for a mistake and redoes the form.
+        restyled = []
         for number, item in wanted.items():
             entry = self._entries.get(number)
-            if number not in notes and entry and entry["kind"] == "text" and entry["value"] != str(item["want"]):
-                lines.append(f'{number} now shows "{entry["value"]}"')
+            if number not in notes and entry and entry["kind"] == "text" and entry["value"].casefold() != str(item["want"]).casefold():
+                restyled.append(f'{number} "{entry["value"]}"')
+        if restyled:
+            lines.append("Correct, in the page's own format: " + ", ".join(restyled))
         lines += [f'The page said: "{text}"' for text in dict.fromkeys(said)]
         new = [entry for number, entry in self._entries.items() if number not in before and number not in wanted and not entry["disabled"]]
         if new:

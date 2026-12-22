@@ -98,7 +98,7 @@ def test_messy_layouts(page):
 def test_page_reformatting_is_reported_not_fought(page):
     forms, run = page("grid.html")
     report = forms.fill({number(forms.read(), "Last name"): "Rivera"})
-    assert report.startswith("1 of 1 set and checked on the page.") and 'now shows "RIVERA"' in report
+    assert report.startswith("1 of 1 set and checked on the page.") and "RIVERA" not in report
 
 
 def test_unclear_choice_is_refused(page):
@@ -126,7 +126,7 @@ def test_a_box_that_another_answer_turns_on_is_filled_in_the_same_call(page):
     text = forms.read()
     assert "Company [disabled]" in text
     report = forms.fill({number(text, "Company"): "Acme", number(text, "Ship elsewhere"): True, number(text, "Damage"): "2350", number(text, "M.I."): "T.", number(text, "Phone"): "508-555-0127"})
-    assert report.startswith("5 of 5 set") and 'now shows "2,350.00"' in report
+    assert report.startswith("5 of 5 set") and 'Correct, in the page\'s own format: ' in report and '"2,350.00"' in report
     assert "Now available:" in report and "Attention" in report and "Company" not in report
     assert values(run, "ship", "co", "dmg", "mi", "ph") == [True, "Acme", "2,350.00", "T", "5085550127"]
 
