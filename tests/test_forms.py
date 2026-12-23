@@ -249,3 +249,12 @@ def test_radio_buttons_with_no_height_are_read_and_set(page):
     line = next(x for x in shown.splitlines() if "[pick one: Yes | No]" in x)
     assert forms.fill({line.split()[0]: "No", "Who has a key?": "Tobias"}).startswith("2 of 2 set and checked on the page.")
     assert run("[document.querySelector('[name=home]:checked').value, document.forms[0].key.value].join()") == "No,Tobias"
+
+
+def test_a_name_copied_with_our_own_notes_is_found(page):
+    forms, run = page("notes.html")
+    text = forms.read()
+    assert "1 Contact time (e.g., weekday mornings)" in text and "2 Details (long text)" in text
+    report = forms.fill({"Contact time (e.g., weekday mornings)": "Mon", "Details (long text)": "The door sticks."})
+    assert report.startswith("2 of 2 set and checked on the page.")
+    assert values(run, "time", "details") == ["Mon", "The door sticks."]

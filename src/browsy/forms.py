@@ -164,7 +164,12 @@ class Forms:
     def _find(self, name: str) -> tuple[int, str]:
         """The one field with this name, or why there isn't one. Never a guess between two."""
         want = _words(name)
-        named = {n: [_words(text) for text in (_name(entry), entry.get("hint") or "") if text] for n, entry in self._entries.items()}
+        named = {}
+        for n, entry in self._entries.items():
+            label, hint = _name(entry), entry.get("hint") or ""
+            # Agents also copy a name with the notes we print after it.
+            texts = [label, hint, f"{label} {hint}", f"{label} long text", f"{label} {hint} long text"] if entry.get("long") else [label, hint, f"{label} {hint}"]
+            named[n] = [_words(text) for text in texts if text.strip()]
         hits = [n for n, texts in named.items() if want and want in texts]
         if len(hits) == 1:
             return hits[0], ""

@@ -31,7 +31,7 @@ def test_values_in_the_wrong_shape_never_raise(page, monkeypatch):
         assert call(text).startswith("1 of 1 set and checked on the page.")
         assert run("document.f1.t13.value") == value
     # An unclear part means nothing is filled: guessing could put a value in the wrong box.
-    for values in ([{"field": number}], [number, "x"], {number: {"a": 1, "b": 2}}, {number: None}, {number: [{"a": 1}]}, "the name is Ada", "", 7, {}):
+    for values in ([{"field": number}], [number, "x"], {number: {"a": 1}}, {number: {"text": "x", "option": "y"}}, {number: None}, {number: [{"a": 1}]}, "the name is Ada", "", 7, {}):
         assert call(values).startswith("Nothing was filled")
     assert run("document.f1.t13.value") == "C-2"
     schema = asyncio.run(server.server.list_tools())[1].model_dump_json()
@@ -39,7 +39,8 @@ def test_values_in_the_wrong_shape_never_raise(page, monkeypatch):
 
 
 SHAPES = [lambda n: {n: "3.19"}, lambda n: {n: 3.19}, lambda n: {n: {"type": "text", "value": "3.19"}}, lambda n: {n: {"value": 3.19}},
-          lambda n: [{"field": n, "type": "text", "value": "3.19"}], lambda n: [{"number": int(n), "value": "3.19"}], lambda n: f'{{"{n}": "3.19"}}']
+          lambda n: [{"field": n, "type": "text", "value": "3.19"}], lambda n: [{"number": int(n), "value": "3.19"}], lambda n: f'{{"{n}": "3.19"}}',
+          lambda n: {n: {"text": "3.19"}}, lambda n: [{"field": n, "text": "3.19"}]]
 
 
 @pytest.mark.parametrize("shape", SHAPES)

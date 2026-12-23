@@ -34,10 +34,17 @@ def read_form() -> str:
     return forms.read()
 
 
+# What models call the answer when they wrap it in an object. Some of these are words from read_form's own list.
+ANSWERS = ("value", "text", "pick_one", "pick_any", "option", "choice", "answer")
+
+
 def _plain(value):
     """One value as text, yes/no or a list of texts. Raises if it is not clear what was meant."""
     if isinstance(value, dict):
-        return _plain(value["value"])
+        said = [value[k] for k in ANSWERS if k in value]
+        if len(said) != 1:
+            raise ValueError(value)
+        return _plain(said[0])
     if isinstance(value, list):
         return [str(_plain(v)) for v in value]
     if isinstance(value, float) and value.is_integer():
@@ -54,7 +61,7 @@ def _readable(values, check):
         try:
             found = read(values)
             if isinstance(found, list):
-                pairs = [(next(f[k] for k in ("field", "number", "name", "key", "id") if k in f), f["value"]) for f in found]
+                pairs = [(next(f[k] for k in ("field", "number", "name", "key", "id") if k in f), f) for f in found]
                 if len({str(k) for k, _ in pairs}) < len(pairs):
                     return {}
                 found = dict(pairs)
