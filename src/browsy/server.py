@@ -7,7 +7,7 @@ import os
 from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
-from pydantic import ValidationError, WrapValidator
+from pydantic import ValidationError, WithJsonSchema, WrapValidator
 
 from .forms import Forms
 
@@ -34,21 +34,45 @@ def read_form() -> str:
     return forms.read()
 
 
+def _plain(value):
+    """One value as text, yes/no or a list of texts. Raises if it is not clear what was meant."""
+    if isinstance(value, dict):
+        return _plain(value["value"])
+    if isinstance(value, list):
+        return [str(_plain(v)) for v in value]
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if value is None or not isinstance(value, (str, int, float, bool)):
+        raise ValueError(value)
+    return value if isinstance(value, bool) else str(value)
+
+
 def _readable(values, check):
-    """Models sometimes send the values as text, or in a shape of their own. An error here can end the agent's whole task, so read
-    what is clear and turn the rest into nothing, which fill_form answers in words."""
+    """Models sometimes send the values as text, as a list, or each inside an object. Read what is clear. If any part is not, return
+    nothing, which fill_form answers in words: an error here can end the agent's whole task."""
     for read in (lambda v: v, json.loads, ast.literal_eval):
         try:
             found = read(values)
-            return check({str(k): v for k, v in found.items()} if isinstance(found, dict) else found)
-        except (ValidationError, ValueError, TypeError, SyntaxError, MemoryError, RecursionError):
+            if isinstance(found, list):
+                pairs = [(next(f[k] for k in ("field", "number", "name", "key", "id") if k in f), f["value"]) for f in found]
+                if len({str(k) for k, _ in pairs}) < len(pairs):
+                    return {}
+                found = dict(pairs)
+            return check({str(k): _plain(v) for k, v in found.items()})
+        except (ValidationError, ValueError, TypeError, SyntaxError, KeyError, StopIteration, AttributeError, MemoryError, RecursionError):
             pass
     return {}
 
 
+# What agents are told to send comes first. The rest is here because some agents check a call against this and stop if it does not fit.
+SHAPE = {"anyOf": [
+    {"type": "object", "additionalProperties": {"anyOf": [{"type": "string"}, {"type": "number"}, {"type": "boolean"}, {"type": "array", "items": {"type": "string"}}]}},
+    {"type": "object"}, {"type": "array"}, {"type": "string"}]}
+
+
 @server.tool()
 @in_words
-def fill_form(values: Annotated[dict[str, str | int | bool | list[str]], WrapValidator(_readable)]) -> str:
+def fill_form(values: Annotated[dict[str, str | bool | list[str]], WrapValidator(_readable), WithJsonSchema(SHAPE)]) -> str:
     """Fill all fields in one call. Keys are field numbers from read_form, or a field's exact name. Use the choice's text for pick one, a list for pick any, true/false for yes/no. Include [disabled] fields if another answer turns them on. The answer lists what each field now holds, read back from the page, and anything not set or newly available: check it, and do not read the form again. Does not submit."""
     if not values:
         return 'Nothing was filled: the values could not be read. Send one object of field number and value, like {"2": "Ada", "5": true}.'

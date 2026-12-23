@@ -11,7 +11,7 @@ dependencies = ["mcp>=2", "websockets>=13"]
 browsy = "browsy.server:main"
 
 [dependency-groups]
-dev = ["pytest"]
+dev = ["pytest", "jsonschema"]
 
 [build-system]
 requires = ["hatchling"]

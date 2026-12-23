@@ -1,5 +1,8 @@
 import asyncio
 
+import jsonschema
+import pytest
+
 from browsy import server
 
 
@@ -27,11 +30,32 @@ def test_values_in_the_wrong_shape_never_raise(page, monkeypatch):
     for text, value in ((f'{{{number}: "C-1"}}', "C-1"), (f'{{"{number}": "C-2"}}', "C-2")):
         assert call(text).startswith("1 of 1 set and checked on the page.")
         assert run("document.f1.t13.value") == value
-    for values in ([{"field": 2, "value": "x"}], {number: {"value": "x"}}, {number: None}, "the name is Ada", "", 7, {}):
+    # An unclear part means nothing is filled: guessing could put a value in the wrong box.
+    for values in ([{"field": number}], [number, "x"], {number: {"a": 1, "b": 2}}, {number: None}, {number: [{"a": 1}]}, "the name is Ada", "", 7, {}):
         assert call(values).startswith("Nothing was filled")
     assert run("document.f1.t13.value") == "C-2"
     schema = asyncio.run(server.server.list_tools())[1].model_dump_json()
     assert "additionalProperties" in schema and "object" in schema
+
+
+SHAPES = [lambda n: {n: "3.19"}, lambda n: {n: 3.19}, lambda n: {n: {"type": "text", "value": "3.19"}}, lambda n: {n: {"value": 3.19}},
+          lambda n: [{"field": n, "type": "text", "value": "3.19"}], lambda n: [{"number": int(n), "value": "3.19"}], lambda n: f'{{"{n}": "3.19"}}']
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_clear_values_work_in_the_shapes_models_send(page, monkeypatch, shape):
+    forms, run = page("permit.html")
+    monkeypatch.setattr(server, "forms", forms)
+    number = next(x for x in forms.read().splitlines() if "License No." in x).split()[0]
+    args = {"values": shape(number)}
+    # NOCA checks a call against this shape and stops the whole task if it does not fit.
+    jsonschema.validate(args, asyncio.run(server.server.list_tools())[1].input_schema)
+    assert asyncio.run(server.server.call_tool("fill_form", args)).content[0].text.startswith("1 of 1 set and checked on the page.")
+    assert run("document.f1.t13.value") == "3.19"
+
+
+def test_a_whole_number_sent_as_a_decimal_stays_whole():
+    assert server._readable({"1": 5.0, "2": 7, "3": True, "4": ["A", 2]}, lambda v: v) == {"1": "5", "2": "7", "3": True, "4": ["A", "2"]}
 
 
 def test_an_unexpected_error_is_told_in_words(monkeypatch):
