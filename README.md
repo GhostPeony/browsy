@@ -8,7 +8,7 @@ It gives the agent two tools:
 - `read_form` lists every box on the page with a number, its label, its choices and what's in it now.
 - `fill_form` fills all of them in one step, then reports what each box really holds so the agent can catch its own mistakes.
 
-browsy has no AI of its own, and it never presses submit.
+browsy has no AI of its own. It fills and checks the boxes, and your agent submits the form when the answers are right.
 
 This is an early version, rebuilt to work with [NVIDIA NOCA](https://github.com/NVIDIA/NOCA). You can read how we tested it in [Agents Still Have to Learn the Old Internet](https://openfrontiers.xyz/articles/agents-still-have-to-learn-the-old-internet/).
 
