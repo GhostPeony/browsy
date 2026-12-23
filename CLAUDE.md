@@ -8,7 +8,7 @@ Reads a web form as a short numbered list and fills it in one step, in a browser
 - `src/browsy/forms.py` turns that into text, keeps field numbers stable, and repeats a fill until it holds.
 - `src/browsy/browser.py` is the small part of the Chrome DevTools protocol we need.
 - `src/browsy/server.py` is the MCP server: `read_form` and `fill_form`.
-- `bench/` has 20 made-up old-style forms with known answers, the scoring, and the comparison with NOCA's browser tools.
+- `bench/` has 20 made-up forms with known answers, the scoring, and the comparison with NOCA's browser tools.
 
 ## Commands
 

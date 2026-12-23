@@ -1,7 +1,7 @@
 # browsy
 ![browsy](https://github.com/user-attachments/assets/7b3984d9-14a0-4457-9949-427a2aff7686)
 
-browsy helps an AI agent fill out web forms, especially old ones. It works in the browser the agent already has open.
+browsy helps an AI agent fill out web forms. It works in the browser the agent already has open.
 
 It gives the agent two tools:
 
