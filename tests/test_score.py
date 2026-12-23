@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "bench"))
-from score import score  # noqa: E402
+from score import SNAPSHOT, score  # noqa: E402
 
 BEFORE = {"last": "", "state": "--", "ok": False, "city": "Reno", "search": ""}
 
@@ -25,3 +25,8 @@ def test_changing_a_field_that_should_stay_is_not_perfect():
 
 def test_letter_case_counts():
     assert not score({"last": "RIVERA"}, BEFORE, BEFORE | {"last": "Rivera"})["perfect"]
+
+
+def test_boxes_after_a_several_files_box_are_seen(page):
+    _, run = page("uploads.html")
+    assert run(SNAPSHOT)["last"] == "Rivera"

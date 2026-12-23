@@ -9,7 +9,7 @@ SNAPSHOT = """(() => { const out = {};
     for (const e of all) {
       if (e.type === 'radio') { if (e.checked) out[e.name] = e.value; else out[e.name] ??= ''; }
       else if (e.type === 'checkbox') out[all.filter(o => o.name === e.name && o.type === 'checkbox').length > 1 ? `${e.name}=${e.value}` : e.name] = e.checked;
-      else if (e.multiple) out[e.name] = [...e.selectedOptions].map(o => o.value);
+      else if (e.multiple && e.selectedOptions) out[e.name] = [...e.selectedOptions].map(o => o.value);
       else out[e.name] = e.value;
     }
     for (let i = 0; i < w.frames.length; i++) walk(w.frames[i]);
