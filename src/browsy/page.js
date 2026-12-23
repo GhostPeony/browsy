@@ -246,7 +246,9 @@
     const inTable = r => r.block.closest("table") && r.scope.closest("table") === r.block.closest("table");
     for (const en of entries) {
       const x = (en.c.left + en.c.right) / 2;
-      const h = nearest(heads.filter(r => { const b = r.block.getBoundingClientRect(); return r.scope.contains(en.c.e) && r.bottom <= en.c.top + 6 && (!inTable(r) || (b.left <= x && b.right >= x)); }), r => en.c.top - r.bottom);
+      const above = heads.filter(r => { const b = r.block.getBoundingClientRect(); return r.scope.contains(en.c.e) && r.bottom <= en.c.top + 6 && (!inTable(r) || (b.left <= x && b.right >= x)); });
+      // The innermost container wins. Text from outside it that sits lower down is beside the form, not above it.
+      const h = nearest(above.filter(r => !above.some(o => o.scope !== r.scope && r.scope.contains(o.scope))), r => en.c.top - r.bottom);
       en.section = h ? h.text : "";
       delete en.c;
     }

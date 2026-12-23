@@ -258,3 +258,10 @@ def test_a_name_copied_with_our_own_notes_is_found(page):
     report = forms.fill({"Contact time (e.g., weekday mornings)": "Mon", "Details (long text)": "The door sticks."})
     assert report.startswith("2 of 2 set and checked on the page.")
     assert values(run, "time", "details") == ["Mon", "The door sticks."]
+
+
+def test_text_beside_a_form_is_not_its_heading(page):
+    forms, _ = page("beside.html")
+    text = forms.read()
+    assert "It is quick" not in text and "It is free" not in text and "Why sign up" not in text
+    assert text.index("# Boat permit") < text.index("Boat name") < text.index("Harbor") < text.index("# Skipper") < text.index("Full name")

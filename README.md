@@ -58,20 +58,21 @@ Install from GitHub as shown. The `browsy-ai` packages on PyPI, npm and crates.i
 
 ## Use it with NOCA
 
-This is the setup we tested, with NOCA v0.0.1 and its desktop running in a Multipass VM.
+We ran these steps on a new NOCA v0.0.1 sandbox linked to a new Multipass VM, with NOCA's default settings.
 
 1. Install browsy inside the VM: `python3 -m venv ~/browsy && ~/browsy/bin/pip install git+https://github.com/GhostPeony/browsy`
-2. Start NOCA's browser by giving it any browser task, then find its address inside the VM: `ps -eo args | grep -o "remote-debugging-port=[0-9]*" | head -1`
-3. On the host, connect the two, using your own VM name and port:
+2. Start NOCA's browser by giving it any browser task. It listens on port 35427 unless you changed it. To check, run this inside the VM: `ps -eo args | grep -o "remote-debugging-port=[0-9]\+" | head -1`
+3. On the host, connect the two, using your own VM and sandbox names:
 
    ```bash
    noca mcp add browsy --command "$(which multipass)" --execution-host host \
      --summary "Read and fill web forms in the open browser. Use it for any web form. It never submits." \
-     -- exec YOUR_VM -- env BROWSY_CDP_URL=http://127.0.0.1:PORT /home/ubuntu/browsy/bin/browsy
+     -- exec YOUR_VM -- env BROWSY_CDP_URL=http://127.0.0.1:35427 /home/ubuntu/browsy/bin/browsy
    noca sandbox mcp sync YOUR_SANDBOX
    ```
 
 4. From a copy of this repo, add the skill that tells NOCA when to use it: `noca sandbox skill upload YOUR_SANDBOX ./noca/fill-web-forms`
+5. Check that NOCA can reach it: `noca mcp check browsy --sandbox YOUR_SANDBOX` should report 2 tools. Then ask NOCA to fill out the dog license on [browsy.dev](https://browsy.dev).
 
 In our tests, NOCA v0.0.1 often stopped early when its browser turned down a command, even though nothing had gone wrong on the page. [Issue #120](https://github.com/NVIDIA/NOCA/issues/120) has the cause and a suggested fix.
 
